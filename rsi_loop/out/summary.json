@@ -1,0 +1,143 @@
+{
+  "providers": [
+    {
+      "name": "qoder",
+      "installed": true,
+      "auth": "ok",
+      "runnable": true,
+      "discount_depth": 0.4932,
+      "unit_cost": 0.01495,
+      "detail": "version=1.2.2 · 已登录"
+    },
+    {
+      "name": "trae",
+      "installed": true,
+      "auth": "ok",
+      "runnable": true,
+      "discount_depth": 0.303,
+      "unit_cost": 0.01725,
+      "detail": "version=traecli 0.225.0 · 已登录"
+    },
+    {
+      "name": "doubao",
+      "installed": true,
+      "auth": "ok",
+      "runnable": true,
+      "discount_depth": 0.1574,
+      "unit_cost": 11.46,
+      "detail": "version=doubao 2.41.1 · 已登录"
+    },
+    {
+      "name": "qwen",
+      "installed": true,
+      "auth": "needs_login",
+      "runnable": false,
+      "discount_depth": 0.8005,
+      "unit_cost": 0.00044,
+      "detail": "version=0.31.0 · 未登录"
+    },
+    {
+      "name": "workbuddy",
+      "installed": true,
+      "auth": "needs_login",
+      "runnable": false,
+      "discount_depth": 0.4343,
+      "unit_cost": 0.014,
+      "detail": "version=2.185.0 · 未登录"
+    },
+    {
+      "name": "local",
+      "installed": true,
+      "auth": "ok",
+      "runnable": true,
+      "discount_depth": -1,
+      "unit_cost": 1000000000.0,
+      "detail": "内置兜底"
+    }
+  ],
+  "tasks": 10,
+  "reports_valid": 10,
+  "reports_rejected": [],
+  "ledger_rows": 10,
+  "ledger_invalid": [],
+  "candidates": 10,
+  "extract_rejected": [],
+  "clusters": [
+    {
+      "signature": "music|playlist_edit|plan|missing_constraint_check",
+      "support": 5,
+      "status": "active",
+      "counterexamples": 2,
+      "card_id": "EXP-MUSIC-PLAN-6721"
+    },
+    {
+      "signature": "browser|web_navigate|worker|verification_failed",
+      "support": 2,
+      "status": "active",
+      "counterexamples": 2,
+      "card_id": "EXP-BROWSER-WORKER-3799"
+    },
+    {
+      "signature": "music|recommend|session_update|handoff_loss",
+      "support": 2,
+      "status": "active",
+      "counterexamples": 2,
+      "card_id": "EXP-MUSIC-SESSION_UPDATE-4195"
+    },
+    {
+      "signature": "music|recommend|plan|ignored_user_pref",
+      "support": 1,
+      "status": "candidate",
+      "counterexamples": 2,
+      "card_id": "EXP-MUSIC-PLAN-2530"
+    }
+  ],
+  "experience_stats": {
+    "total": 4,
+    "by_status": {
+      "active": 3,
+      "candidate": 1
+    }
+  },
+  "retrievals": [
+    {
+      "domain": "music",
+      "skill": "playlist_edit",
+      "query": "帮我把这个歌单续写 30 分钟，风格保持轻快",
+      "hits": [
+        {
+          "score": 5.0,
+          "id": "EXP-MUSIC-PLAN-6721",
+          "injection": "当歌单续写且用户给出总时长或总数量约束时，注意：plan 阶段缺少对总时长、总数量等硬性约束的回算校验节点。；不要忽略这些例外：纯推荐、只要风格不要数量"
+        }
+      ]
+    },
+    {
+      "domain": "music",
+      "skill": "recommend",
+      "query": "推荐些王力宏的歌",
+      "hits": [
+        {
+          "score": 3.7,
+          "id": "EXP-MUSIC-SESSION_UPDATE-4195",
+          "injection": "当歌曲推荐且多轮会话中上一轮已有推荐动作（lastAction 非空），本轮再次触发 session_update 维护会话状态时，模型将本轮动作摘要写入 lastAction 并覆盖上一轮记录时，注意：session_update 阶段未将 lastAction 视为只读参考，违反「仅作参考、禁止更新、必须完整保留」规则，用本轮动作摘要覆盖了上一轮记录。；不要忽略这些例外：无"
+        }
+      ]
+    },
+    {
+      "domain": "browser",
+      "skill": "web_navigate",
+      "query": "帮我打开设置页面并点击确认按钮",
+      "hits": [
+        {
+          "score": 5.7,
+          "id": "EXP-BROWSER-WORKER-3799",
+          "injection": "当页面操作且页面存在多个相似按钮且当前步骤为点击时，注意：在页面元素的语义不明确时，worker 阶段没有做二次确认，直接点击了第一个同名按钮。；不要忽略这些例外：页面只有一个明确按钮"
+        }
+      ]
+    }
+  ],
+  "produced_by": {
+    "qoder": 10
+  }
+}

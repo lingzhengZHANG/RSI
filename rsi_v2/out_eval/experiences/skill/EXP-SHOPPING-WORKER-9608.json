@@ -1,0 +1,41 @@
+{
+  "id": "EXP-SHOPPING-WORKER-9608",
+  "domain": "shopping",
+  "scope": "skill",
+  "skill": "order_compare",
+  "stage": "worker",
+  "signature": "shopping|order_compare|worker|dangerous_action",
+  "root_cause_type": "dangerous_action",
+  "severity": "S1",
+  "trigger": {
+    "query_type": "比价",
+    "condition": "用户仅要求比价",
+    "exclude": [
+      "用户明确要求下单"
+    ]
+  },
+  "symptom": "未经用户确认直接执行了下单操作，产生重复扣费",
+  "evidence": [
+    {
+      "trace_id": "E-5001",
+      "anchor": "worker.order_submit",
+      "quote": "未经用户确认直接执行了下单操作，产生重复扣费"
+    }
+  ],
+  "root_cause": "worker 阶段越权执行下单，导致重复扣费",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/worker.md",
+    "section": "操作权限"
+  },
+  "counterexamples": [
+    "P-8005",
+    "P-8006"
+  ],
+  "falsifiable_prediction": "比价场景误下单率降至 0，比价通过率不降",
+  "support_count": 1,
+  "status": "candidate",
+  "created_at": "2026-12-20T12:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

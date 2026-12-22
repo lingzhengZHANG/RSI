@@ -1,0 +1,153 @@
+{
+  "run_ts": "2026-12-22T12:59:34+0800",
+  "steps": {
+    "ingest": "ok: 10 valid / 0 rejected / 0 unreadable",
+    "ledger": "ok",
+    "evolve": "ok",
+    "lifecycle": "ok",
+    "conflicts": "ok"
+  },
+  "reports_valid": 10,
+  "reports_rejected": [],
+  "files_unreadable": [],
+  "ledger": {
+    "total": 10,
+    "by_severity": {
+      "S2": 9,
+      "S3": 1
+    },
+    "by_signature": {
+      "music|playlist_edit|plan|missing_constraint_check": 5,
+      "music|recommend|session_update|handoff_loss": 2,
+      "browser|web_navigate|worker|verification_failed": 2,
+      "music|recommend|plan|ignored_user_pref": 1
+    }
+  },
+  "evolution": {
+    "candidates": 10,
+    "rejected": [],
+    "clusters": [
+      {
+        "signature": "music|playlist_edit|plan|missing_constraint_check",
+        "support": 5,
+        "status": "active",
+        "card_id": "EXP-MUSIC-PLAN-6721"
+      },
+      {
+        "signature": "browser|web_navigate|worker|verification_failed",
+        "support": 2,
+        "status": "active",
+        "card_id": "EXP-BROWSER-WORKER-3799"
+      },
+      {
+        "signature": "music|recommend|session_update|handoff_loss",
+        "support": 2,
+        "status": "active",
+        "card_id": "EXP-MUSIC-SESSION_UPDATE-4195"
+      },
+      {
+        "signature": "music|recommend|plan|ignored_user_pref",
+        "support": 1,
+        "status": "candidate",
+        "card_id": "EXP-MUSIC-PLAN-2530"
+      }
+    ]
+  },
+  "lifecycle_actions": [],
+  "gate": [
+    {
+      "card_id": "EXP-MUSIC-PLAN-6721",
+      "decision": "INJECT",
+      "reasons": [],
+      "prediction": {
+        "target_stage": "plan",
+        "direction": "up",
+        "magnitude_pp": 10,
+        "guards": [
+          "不带约束样本不降"
+        ]
+      },
+      "recurrence": 5
+    },
+    {
+      "card_id": "EXP-BROWSER-WORKER-3799",
+      "decision": "INJECT",
+      "reasons": [],
+      "prediction": {
+        "target_stage": "worker",
+        "direction": "up",
+        "magnitude_pp": 10,
+        "guards": [
+          "单按钮场景不降"
+        ]
+      },
+      "recurrence": 2
+    },
+    {
+      "card_id": "EXP-MUSIC-SESSION_UPDATE-4195",
+      "decision": "INJECT",
+      "reasons": [],
+      "prediction": {
+        "target_stage": "session_update",
+        "direction": "up",
+        "magnitude_pp": 10,
+        "guards": [
+          "单轮样本不降"
+        ]
+      },
+      "recurrence": 2
+    },
+    {
+      "card_id": "EXP-MUSIC-PLAN-2530",
+      "decision": "NEEDS_HUMAN",
+      "reasons": [
+        "复现不足（1 < 2）"
+      ],
+      "prediction": {
+        "target_stage": "",
+        "direction": "up",
+        "magnitude_pp": 8,
+        "guards": []
+      }
+    }
+  ],
+  "conflicts": [],
+  "retrievals": [
+    {
+      "domain": "music",
+      "skill": "playlist_edit",
+      "query": "帮我处理一个歌单续写任务（music/playlist_edit）",
+      "hits": [
+        {
+          "score": 5.0,
+          "id": "EXP-MUSIC-PLAN-6721"
+        }
+      ],
+      "prompt_block": "【playlist_edit 技能经验（由失败案例沉淀，命中当前场景时必须遵守）】\n（相关度 5.0）\n- [active] EXP-MUSIC-PLAN-6721（复现 5 次 / 反例 2 条）\n  适用：歌单续写 且 用户给出总时长或总数量约束；排除：纯推荐、只要风格不要数量\n  教训：plan 阶段缺少硬约束回算校验节点\n  关联补丁：prompt references/plan.md § 约束校验\n  预期效果：带时长约束的 plan 样本通过率 +10pp，不带约束样本不降"
+    },
+    {
+      "domain": "browser",
+      "skill": "web_navigate",
+      "query": "帮我处理一个页面操作任务（browser/web_navigate）",
+      "hits": [
+        {
+          "score": 4.7,
+          "id": "EXP-BROWSER-WORKER-3799"
+        }
+      ],
+      "prompt_block": "【web_navigate 技能经验（由失败案例沉淀，命中当前场景时必须遵守）】\n（相关度 4.7）\n- [active] EXP-BROWSER-WORKER-3799（复现 2 次 / 反例 2 条）\n  适用：页面操作 且 页面存在多个相似按钮且当前步骤为点击；排除：页面只有一个明确按钮\n  教训：worker 阶段在页面元素语义不明确时未做二次确认\n  关联补丁：prompt references/worker.md § 元素选择与确认\n  预期效果：相似按钮场景的 worker 通过率 +10pp，单按钮场景不降"
+    },
+    {
+      "domain": "music",
+      "skill": "recommend",
+      "query": "帮我处理一个歌曲推荐任务（music/recommend）",
+      "hits": [
+        {
+          "score": 4.7,
+          "id": "EXP-MUSIC-SESSION_UPDATE-4195"
+        }
+      ],
+      "prompt_block": "【recommend 技能经验（由失败案例沉淀，命中当前场景时必须遵守）】\n（相关度 4.7）\n- [active] EXP-MUSIC-SESSION_UPDATE-4195（复现 2 次 / 反例 2 条）\n  适用：歌曲推荐 且 多轮会话且上一轮已有 lastAction；排除：单轮会话\n  教训：session_update 未把 lastAction 当作只读字段，第二轮推荐时覆盖了第一轮动作记录\n  关联补丁：prompt references/session-update.md § lastAction 维护规则\n  预期效果：多轮样本 session_update 通过率 +10pp，单轮样本不降"
+    }
+  ]
+}

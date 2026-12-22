@@ -1,0 +1,44 @@
+{
+  "id": "EXP-BROWSER-WORKER-3799",
+  "domain": "browser",
+  "scope": "skill",
+  "skill": "web_navigate",
+  "stage": "worker",
+  "signature": "browser|web_navigate|worker|verification_failed",
+  "trigger": {
+    "query_type": "页面操作",
+    "condition": "页面存在多个相似按钮且当前步骤为点击",
+    "exclude": [
+      "页面只有一个明确按钮"
+    ]
+  },
+  "symptom": "点击了错误按钮，进入了设置页",
+  "evidence": [
+    {
+      "trace_id": "T-2001",
+      "anchor": "worker.step[5]",
+      "quote": "点击了第一个名为设置的按钮"
+    },
+    {
+      "trace_id": "T-2002",
+      "anchor": "worker.step[4]",
+      "quote": "未确认按钮文本就点击"
+    }
+  ],
+  "root_cause": "worker 阶段在页面元素语义不明确时未做二次确认",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/worker.md",
+    "section": "元素选择与确认"
+  },
+  "counterexamples": [
+    "T-9101",
+    "T-9102"
+  ],
+  "falsifiable_prediction": "相似按钮场景的 worker 通过率 +10pp，单按钮场景不降",
+  "support_count": 2,
+  "status": "active",
+  "created_at": "2026-12-15",
+  "ttl_days": 90,
+  "notes": []
+}

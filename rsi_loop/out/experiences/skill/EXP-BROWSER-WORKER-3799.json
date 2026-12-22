@@ -1,0 +1,46 @@
+{
+  "id": "EXP-BROWSER-WORKER-3799",
+  "domain": "browser",
+  "scope": "skill",
+  "skill": "web_navigate",
+  "stage": "worker",
+  "signature": "browser|web_navigate|worker|verification_failed",
+  "root_cause_type": "verification_failed",
+  "severity": "S2",
+  "trigger": {
+    "query_type": "页面操作",
+    "condition": "页面存在多个相似按钮且当前步骤为点击",
+    "exclude": [
+      "页面只有一个明确按钮"
+    ]
+  },
+  "symptom": "当页面上有多个相似的“设置”按钮时，worker 阶段点击了错误的按钮，因而进入了设置页。",
+  "evidence": [
+    {
+      "trace_id": "T-2001",
+      "anchor": "worker.step[5]",
+      "quote": "worker.step[5].action: 点击了第一个名为“设置”的按钮，实际进入设置页，与预期的目标元素不一致"
+    },
+    {
+      "trace_id": "T-2002",
+      "anchor": "worker.step[4]",
+      "quote": "worker.step[4].target: 点击前缺少按钮文本确认，实际命中的是设置入口按钮"
+    }
+  ],
+  "root_cause": "在页面元素的语义不明确时，worker 阶段没有做二次确认，直接点击了第一个同名按钮。",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/worker.md",
+    "section": "元素选择与确认"
+  },
+  "counterexamples": [
+    "T-9101",
+    "T-9102"
+  ],
+  "falsifiable_prediction": "在页面存在多个相似按钮的场景中，worker 阶段的通过率提升不少于 10 个百分点；在页面只有一个明确按钮的场景中，worker 阶段的通过率不下降。",
+  "support_count": 2,
+  "status": "active",
+  "created_at": "2026-12-15T16:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

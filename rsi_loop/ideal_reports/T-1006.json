@@ -1,0 +1,69 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "T-1006",
+  "domain": "music",
+  "skill": "recommend",
+  "query_type": "歌曲推荐",
+  "created_at": "2026-12-17T15:00:00+08:00",
+  "analyzed_at": "2026-12-22T00:00:00+08:00",
+  "versions": {
+    "agent": "v1.4.2",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "plan",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "fail",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "own_error",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "ignored_user_pref",
+  "symptom": "推荐计划忽略了用户明确的曲风偏好",
+  "root_cause": "plan 阶段未把用户偏好作为硬条件传递",
+  "evidence": [
+    {
+      "trace_id": "T-1006",
+      "anchor": "plan.step[1]",
+      "quote": "plan.step[1].genre 与用户偏好不一致：偏好为轻快民谣，计划曲风为重金属，并且没有记录该偏好是必须满足的条件"
+    }
+  ],
+  "trigger": {
+    "query_type": "歌曲推荐",
+    "condition": "用户明确指定曲风偏好",
+    "exclude": [
+      "用户未指定偏好"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "plan",
+      "target": {
+        "type": "prompt",
+        "file": "references/plan.md",
+        "section": "偏好传递"
+      },
+      "action": "将用户偏好列为计划必须满足的条件"
+    }
+  ],
+  "falsifiable_prediction": "带明确曲风偏好的推荐样本通过率会提高 8 个百分点（+8pp）",
+  "severity": "S3",
+  "severity_source": "rubric",
+  "produced_by": {
+    "provider": "qoder",
+    "model": "default"
+  }
+}

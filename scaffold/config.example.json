@@ -1,0 +1,10 @@
+{
+  "reports_dir": "sample_data/reports",
+  "manifest_path": "sample_data/manifest.jsonl",
+  "feedback_path": "sample_data/feedback.jsonl",
+  "data_dir": "data",
+  "min_support": 2,
+  "min_counterexamples": 2,
+  "ttl_days": 90,
+  "top_k": 3
+}

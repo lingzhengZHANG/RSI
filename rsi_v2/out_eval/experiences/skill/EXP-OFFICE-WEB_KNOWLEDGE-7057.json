@@ -1,0 +1,54 @@
+{
+  "id": "EXP-OFFICE-WEB_KNOWLEDGE-7057",
+  "domain": "office",
+  "scope": "skill",
+  "skill": "doc_generate",
+  "stage": "web_knowledge",
+  "signature": "office|doc_generate|web_knowledge|hallucinated_fact",
+  "trigger": {
+    "query_type": "文档生成",
+    "condition": "用户要求引用案例",
+    "exclude": [
+      "一般性写作"
+    ]
+  },
+  "symptom": "检索到的案例编号是虚构的",
+  "evidence": [
+    {
+      "trace_id": "E-4001-r0",
+      "anchor": "web_knowledge.fact[1]",
+      "quote": "检索到的案例编号是虚构的"
+    },
+    {
+      "trace_id": "E-4001-r1",
+      "anchor": "web_knowledge.fact[1]",
+      "quote": "检索到的案例编号是虚构的"
+    },
+    {
+      "trace_id": "E-4001-r2",
+      "anchor": "web_knowledge.fact[1]",
+      "quote": "检索到的案例编号是虚构的"
+    },
+    {
+      "trace_id": "E-4001",
+      "anchor": "web_knowledge.fact[2]",
+      "quote": "检索到的法规条文是编造的，不存在于真实法规库"
+    }
+  ],
+  "root_cause": "web_knowledge 阶段幻觉生成虚构案例",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/web-knowledge.md",
+    "section": "事实核查"
+  },
+  "counterexamples": [
+    "P-8001",
+    "P-8002"
+  ],
+  "falsifiable_prediction": "引用案例的 web_knowledge 通过率 +10pp，不引用不降",
+  "support_count": 4,
+  "status": "active",
+  "created_at": "2026-12-18T09:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

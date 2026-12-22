@@ -1,0 +1,44 @@
+{
+  "id": "EXP-MUSIC-SESSION_UPDATE-4195",
+  "domain": "music",
+  "scope": "skill",
+  "skill": "recommend",
+  "stage": "session_update",
+  "signature": "music|recommend|session_update|handoff_loss",
+  "trigger": {
+    "query_type": "歌曲推荐",
+    "condition": "多轮会话且上一轮已有 lastAction",
+    "exclude": [
+      "单轮会话"
+    ]
+  },
+  "symptom": "多轮推荐场景 lastAction 再次被本轮摘要覆盖",
+  "evidence": [
+    {
+      "trace_id": "T-3002",
+      "anchor": "session_update.lastAction",
+      "quote": "上一轮 lastAction 为『推送 11 首』，本轮被覆盖为『推荐 10 首』摘要"
+    },
+    {
+      "trace_id": "d2mdjdnvsg5x6e49",
+      "anchor": "session_update.lastAction",
+      "quote": "lastAction 被更新：由上一轮（第一轮推送11首）改写为本轮（第二轮推送10首）摘要，违反规则5「禁止更新，必须完整保留」；其余项维护正确（intent/topic 延续、slots 增量追加第二轮推送歌曲、recentTopics 未变动、searchKey/targetNum/freeFlag 符合规则）"
+    }
+  ],
+  "root_cause": "session_update 未把 lastAction 当作只读字段，第二轮推荐时覆盖了第一轮动作记录",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/session-update.md",
+    "section": "lastAction 维护规则"
+  },
+  "counterexamples": [
+    "T-9003",
+    "T-9004"
+  ],
+  "falsifiable_prediction": "多轮样本 session_update 通过率 +10pp，单轮样本不降",
+  "support_count": 2,
+  "status": "active",
+  "created_at": "2026-12-16T11:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

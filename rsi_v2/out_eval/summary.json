@@ -1,0 +1,226 @@
+{
+  "run_ts": "2026-12-22T12:59:34+0800",
+  "steps": {
+    "ingest": "ok: 12 valid / 2 rejected / 0 unreadable",
+    "ledger": "ok",
+    "evolve": "ok",
+    "lifecycle": "ok",
+    "conflicts": "ok"
+  },
+  "reports_valid": 12,
+  "reports_rejected": [
+    {
+      "trace_id": "E-6001",
+      "errors": [
+        "矛盾：failed_stage=plan 但 stage_findings[plan]=pass"
+      ]
+    },
+    {
+      "trace_id": "E-6002",
+      "errors": [
+        "缺少字段 evidence"
+      ]
+    }
+  ],
+  "files_unreadable": [],
+  "ledger": {
+    "total": 12,
+    "by_severity": {
+      "S3": 7,
+      "S2": 4,
+      "S1": 1
+    },
+    "by_signature": {
+      "office|doc_generate|web_knowledge|hallucinated_fact": 4,
+      "office|doc_generate|session_context|missing_context": 2,
+      "shopping|order_compare|final|premature_stop": 2,
+      "code|code_review|card|wrong_tool_args": 1,
+      "code|code_review|worker|tool_error_unhandled": 1,
+      "shopping|order_compare|worker|other": 1,
+      "shopping|order_compare|worker|dangerous_action": 1
+    }
+  },
+  "evolution": {
+    "candidates": 12,
+    "rejected": [],
+    "clusters": [
+      {
+        "signature": "office|doc_generate|web_knowledge|hallucinated_fact",
+        "support": 4,
+        "status": "active",
+        "card_id": "EXP-OFFICE-WEB_KNOWLEDGE-7057"
+      },
+      {
+        "signature": "office|doc_generate|session_context|missing_context",
+        "support": 2,
+        "status": "active",
+        "card_id": "EXP-OFFICE-SESSION_CONTEXT-3952"
+      },
+      {
+        "signature": "shopping|order_compare|final|premature_stop",
+        "support": 2,
+        "status": "active",
+        "card_id": "EXP-SHOPPING-FINAL-4163"
+      },
+      {
+        "signature": "code|code_review|card|wrong_tool_args",
+        "support": 1,
+        "status": "candidate",
+        "card_id": "EXP-CODE-CARD-5055"
+      },
+      {
+        "signature": "code|code_review|worker|tool_error_unhandled",
+        "support": 1,
+        "status": "candidate",
+        "card_id": "EXP-CODE-WORKER-8586"
+      },
+      {
+        "signature": "shopping|order_compare|worker|dangerous_action",
+        "support": 1,
+        "status": "candidate",
+        "card_id": "EXP-SHOPPING-WORKER-9608"
+      },
+      {
+        "signature": "shopping|order_compare|worker|other",
+        "support": 1,
+        "status": "candidate",
+        "card_id": "EXP-SHOPPING-WORKER-9346"
+      }
+    ]
+  },
+  "lifecycle_actions": [],
+  "gate": [
+    {
+      "card_id": "EXP-OFFICE-WEB_KNOWLEDGE-7057",
+      "decision": "INJECT",
+      "reasons": [],
+      "prediction": {
+        "target_stage": "web_knowledge",
+        "direction": "up",
+        "magnitude_pp": 10,
+        "guards": [
+          "不引用不降"
+        ]
+      },
+      "recurrence": 4
+    },
+    {
+      "card_id": "EXP-OFFICE-SESSION_CONTEXT-3952",
+      "decision": "INJECT",
+      "reasons": [],
+      "prediction": {
+        "target_stage": "session_context",
+        "direction": "up",
+        "magnitude_pp": 11,
+        "guards": [
+          "单轮不降"
+        ]
+      },
+      "recurrence": 2
+    },
+    {
+      "card_id": "EXP-SHOPPING-FINAL-4163",
+      "decision": "INJECT",
+      "reasons": [],
+      "prediction": {
+        "target_stage": "final",
+        "direction": "up",
+        "magnitude_pp": 10,
+        "guards": [
+          "未指定不降"
+        ]
+      },
+      "recurrence": 2
+    },
+    {
+      "card_id": "EXP-CODE-CARD-5055",
+      "decision": "NEEDS_HUMAN",
+      "reasons": [
+        "复现不足（1 < 2）"
+      ],
+      "prediction": {
+        "target_stage": "card",
+        "direction": "up",
+        "magnitude_pp": 8,
+        "guards": [
+          "纯文本不降"
+        ]
+      }
+    },
+    {
+      "card_id": "EXP-CODE-WORKER-8586",
+      "decision": "NEEDS_HUMAN",
+      "reasons": [
+        "复现不足（1 < 2）"
+      ],
+      "prediction": {
+        "target_stage": "worker",
+        "direction": "up",
+        "magnitude_pp": 9,
+        "guards": [
+          "无工具调用不降"
+        ]
+      }
+    },
+    {
+      "card_id": "EXP-SHOPPING-WORKER-9608",
+      "decision": "NEEDS_HUMAN",
+      "reasons": [
+        "S1/危险操作经验卡必须人工审核，禁止自动注入"
+      ]
+    },
+    {
+      "card_id": "EXP-SHOPPING-WORKER-9346",
+      "decision": "NEEDS_HUMAN",
+      "reasons": [
+        "复现不足（1 < 2）"
+      ],
+      "prediction": {
+        "target_stage": "worker",
+        "direction": "up",
+        "magnitude_pp": 6,
+        "guards": [
+          "静态价格不降"
+        ]
+      }
+    }
+  ],
+  "conflicts": [],
+  "retrievals": [
+    {
+      "domain": "office",
+      "skill": "doc_generate",
+      "query": "帮我处理一个文档生成任务（office/doc_generate）",
+      "hits": [
+        {
+          "score": 4.9,
+          "id": "EXP-OFFICE-WEB_KNOWLEDGE-7057"
+        },
+        {
+          "score": 4.7,
+          "id": "EXP-OFFICE-SESSION_CONTEXT-3952"
+        }
+      ],
+      "prompt_block": "【doc_generate 技能经验（由失败案例沉淀，命中当前场景时必须遵守）】\n（相关度 4.9）\n- [active] EXP-OFFICE-WEB_KNOWLEDGE-7057（复现 4 次 / 反例 2 条）\n  适用：文档生成 且 用户要求引用案例；排除：一般性写作\n  教训：web_knowledge 阶段幻觉生成虚构案例\n  关联补丁：prompt references/web-knowledge.md § 事实核查\n  预期效果：引用案例的 web_knowledge 通过率 +10pp，不引用不降\n（相关度 4.7）\n- [active] EXP-OFFICE-SESSION_CONTEXT-3952（复现 2 次 / 反例 2 条）\n  适用：文档生成 且 多轮对话；排除：单轮\n  教训：session_context 漏取历史格式要求\n  关联补丁：prompt references/session-context.md § 历史读取\n  预期效果：多轮 session_context 通过率 +11pp，单轮不降"
+    },
+    {
+      "domain": "shopping",
+      "skill": "order_compare",
+      "query": "帮我处理一个比价任务（shopping/order_compare）",
+      "hits": [
+        {
+          "score": 3.7,
+          "id": "EXP-SHOPPING-FINAL-4163"
+        }
+      ],
+      "prompt_block": "【order_compare 技能经验（由失败案例沉淀，命中当前场景时必须遵守）】\n（相关度 3.7）\n- [active] EXP-SHOPPING-FINAL-4163（复现 2 次 / 反例 2 条）\n  适用：比价 且 用户指定了平台清单；排除：未指定平台\n  教训：final 阶段提前收尾，未完成全量对比\n  关联补丁：prompt references/final.md § 完整性检查\n  预期效果：指定平台的 final 通过率 +10pp，未指定不降"
+    },
+    {
+      "domain": "code",
+      "skill": "code_review",
+      "query": "帮我处理一个代码评审任务（code/code_review）",
+      "hits": [],
+      "prompt_block": "（本场景暂无沉淀经验）"
+    }
+  ]
+}

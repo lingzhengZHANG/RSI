@@ -1,0 +1,67 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "T-3002",
+  "domain": "music",
+  "skill": "recommend",
+  "query_type": "歌曲推荐",
+  "created_at": "2026-12-16T11:00:00+08:00",
+  "analyzed_at": "2026-12-16T11:00:00+08:00",
+  "versions": {
+    "agent": "v1.4.2",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "session_update",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "fail",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "own_error",
+    "card": "pass"
+  },
+  "root_cause_type": "handoff_loss",
+  "symptom": "多轮推荐场景 lastAction 再次被本轮摘要覆盖",
+  "root_cause": "session_update 未把 lastAction 当作只读字段，第二轮推荐时覆盖了第一轮动作记录",
+  "evidence": [
+    {
+      "trace_id": "T-3002",
+      "anchor": "session_update.lastAction",
+      "quote": "上一轮 lastAction 为『推送 11 首』，本轮被覆盖为『推荐 10 首』摘要"
+    }
+  ],
+  "trigger": {
+    "query_type": "歌曲推荐",
+    "condition": "多轮会话且上一轮已有 lastAction",
+    "exclude": [
+      "单轮会话"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "session_update",
+      "target": {
+        "type": "prompt",
+        "file": "references/session-update.md",
+        "section": "lastAction 维护规则"
+      },
+      "action": "lastAction 只读继承，不允许用本轮输出改写"
+    }
+  ],
+  "falsifiable_prediction": "多轮样本 session_update 通过率 +10pp，单轮样本不降",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "deterministic_hits": [],
+  "query": "再推荐一些王力宏的经典歌曲"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "EXP-CODE-CARD-5055",
+  "domain": "code",
+  "scope": "skill",
+  "skill": "code_review",
+  "stage": "card",
+  "signature": "code|code_review|card|wrong_tool_args",
+  "trigger": {
+    "query_type": "代码评审",
+    "condition": "产出评审卡片",
+    "exclude": [
+      "纯文本输出"
+    ]
+  },
+  "symptom": "调用了错误的 lint 工具参数，评审结果卡片字段错位",
+  "evidence": [
+    {
+      "trace_id": "E-4004",
+      "anchor": "card.tool_args",
+      "quote": "调用了错误的 lint 工具参数，评审结果卡片字段错位"
+    }
+  ],
+  "root_cause": "card 阶段工具参数传递错误",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/card.md",
+    "section": "工具参数"
+  },
+  "counterexamples": [
+    "P-8003",
+    "P-8004"
+  ],
+  "falsifiable_prediction": "产出卡片的 card 通过率 +8pp，纯文本不降",
+  "support_count": 1,
+  "status": "candidate",
+  "created_at": "2026-12-20T10:30:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

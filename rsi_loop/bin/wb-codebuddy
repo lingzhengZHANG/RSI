@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# WorkBuddy / CodeBuddy CLI 的启动包装（swarm 的 workbuddy provider 入口）。
+#
+# 两条路线：
+#   1) 原生安装版 ~/.local/bin/codebuddy（v2.191.3，由 `codebuddy install latest` 装）
+#      —— 有完整 TUI，可以 /login 登录；登录后自带凭据文件，可无头 -p 调用。
+#   2) WorkBuddy 桌面端自带的 codebuddy-lite-wb.mjs（headless lite 包）
+#      —— 无 TUI，不能 /login；桌面端自己的凭据是 at-rest 加密的，protector key 只经
+#         本地 IPC 下发给桌面端拉起的子进程，单独跑会报 "Authentication required"。
+#
+# 优先用 1)，没有则回退 2)，这样 swarm 的探测/派发命令保持不变。
+set -euo pipefail
+
+NATIVE_CLI="${WORKBUDDY_NATIVE_CLI:-$HOME/.local/bin/codebuddy}"
+WB_ROOT="${WORKBUDDY_APP_ROOT:-/Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli}"
+NODE_BIN="${WORKBUDDY_BUNDLED_NODE:-$HOME/.workbuddy/binaries/node/versions/22.23.4-6/bin/node}"
+MJS="$WB_ROOT/dist/codebuddy-lite-wb.mjs"
+
+if [ -x "$NATIVE_CLI" ]; then
+  exec "$NATIVE_CLI" "$@"
+fi
+
+if [ ! -x "$NODE_BIN" ]; then
+  NODE_BIN="$(command -v node || true)"
+fi
+if [ ! -f "$MJS" ]; then
+  echo "workbuddy cli not found: $MJS" >&2
+  exit 127
+fi
+exec "$NODE_BIN" "$MJS" "$@"

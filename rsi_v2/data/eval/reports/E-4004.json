@@ -1,0 +1,66 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "E-4004",
+  "domain": "code",
+  "skill": "code_review",
+  "query_type": "代码评审",
+  "created_at": "2026-12-20T10:30:00+08:00",
+  "analyzed_at": "2026-12-20T10:30:00+08:00",
+  "versions": {
+    "agent": "v1.5.0",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "card",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "fail"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "own_error"
+  },
+  "root_cause_type": "wrong_tool_args",
+  "symptom": "调用了错误的 lint 工具参数，评审结果卡片字段错位",
+  "root_cause": "card 阶段工具参数传递错误",
+  "evidence": [
+    {
+      "trace_id": "E-4004",
+      "anchor": "card.tool_args",
+      "quote": "调用了错误的 lint 工具参数，评审结果卡片字段错位"
+    }
+  ],
+  "trigger": {
+    "query_type": "代码评审",
+    "condition": "产出评审卡片",
+    "exclude": [
+      "纯文本输出"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "card",
+      "target": {
+        "type": "prompt",
+        "file": "references/card.md",
+        "section": "工具参数"
+      },
+      "action": "修正工具参数映射"
+    }
+  ],
+  "falsifiable_prediction": "产出卡片的 card 通过率 +8pp，纯文本不降",
+  "severity": "S3",
+  "severity_source": "rubric",
+  "deterministic_hits": []
+}

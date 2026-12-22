@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LedgerRecord",
+  "type": "object",
+  "required": [
+    "record_id",
+    "trace_id",
+    "domain",
+    "created_at",
+    "versions",
+    "failed_stage",
+    "stage_findings",
+    "severity",
+    "severity_source",
+    "report_path"
+  ],
+  "properties": {
+    "record_id": {"type": "string"},
+    "trace_id": {"type": "string"},
+    "domain": {"type": "string"},
+    "skill": {"type": "string"},
+    "created_at": {"type": "string"},
+    "analyzed_at": {"type": "string"},
+    "versions": {
+      "type": "object",
+      "required": ["agent", "rubric", "model"],
+      "properties": {
+        "agent": {"type": "string"},
+        "rubric": {"type": "string"},
+        "model": {"type": "string"}
+      }
+    },
+    "failed_stage": {"type": "string"},
+    "stage_findings": {"type": "object"},
+    "severity": {"type": "string", "enum": ["S1", "S2", "S3", "S4"]},
+    "severity_source": {"type": "string", "enum": ["rule", "rubric", "human"]},
+    "cluster_id": {"type": "string"},
+    "report_path": {"type": "string"},
+    "report_url": {"type": "string"},
+    "feedback": {"type": "object"}
+  }
+}

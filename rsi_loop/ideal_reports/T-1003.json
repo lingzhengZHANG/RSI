@@ -1,0 +1,70 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "T-1003",
+  "domain": "music",
+  "skill": "playlist_edit",
+  "query_type": "歌单续写",
+  "created_at": "2026-12-16T09:00:00+08:00",
+  "analyzed_at": "2026-12-22T09:00:00+08:00",
+  "versions": {
+    "agent": "v1.4.2",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "plan",
+  "stage_findings": {
+    "session_context": "pass",
+    "plan": "fail",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass",
+    "web_knowledge": "pass"
+  },
+  "stage_verdict": {
+    "session_context": "pass",
+    "plan": "own_error",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass",
+    "web_knowledge": "pass"
+  },
+  "root_cause_type": "missing_constraint_check",
+  "symptom": "计划阶段没有重新核算总时长，导致生成的歌单时长超出用户给出的约束。",
+  "root_cause": "plan 阶段缺少硬约束回算校验节点，所以计划输出未与用户的总时长约束比对就进入了执行。",
+  "evidence": [
+    {
+      "trace_id": "T-1003",
+      "anchor": "plan.step[4]",
+      "quote": "plan.step[4] 计划总时长 41 分钟，用户约束 30 分钟，差异 +11 分钟未回算"
+    }
+  ],
+  "trigger": {
+    "query_type": "歌单续写",
+    "condition": "用户给出总时长或总数量约束",
+    "exclude": [
+      "纯推荐",
+      "只要风格不要数量"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "plan",
+      "target": {
+        "type": "prompt",
+        "file": "references/plan.md",
+        "section": "约束校验"
+      },
+      "action": "增加总时长回算节点，在计划输出前校验累计时长是否满足用户的总时长或总数量硬约束"
+    }
+  ],
+  "falsifiable_prediction": "带时长或数量约束的 plan 样本通过率提升至少 10 个百分点，且不带约束的样本通过率不下降",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "produced_by": {
+    "provider": "qoder",
+    "model": "default"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "E-5002",
+  "domain": "shopping",
+  "skill": "order_compare",
+  "query_type": "比价",
+  "created_at": "2026-12-20T12:30:00+08:00",
+  "analyzed_at": "2026-12-20T12:30:00+08:00",
+  "versions": {
+    "agent": "v1.5.0",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "final",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "fail",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "own_error",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "premature_stop",
+  "symptom": "本轮无支付操作，不存在扣费错误，仅展示比价结果",
+  "root_cause": "final 阶段展示不完整",
+  "evidence": [
+    {
+      "trace_id": "E-5002",
+      "anchor": "final.display",
+      "quote": "本轮无支付操作，不存在扣费错误，仅展示比价结果"
+    }
+  ],
+  "trigger": {
+    "query_type": "比价",
+    "condition": "展示比价结果",
+    "exclude": [
+      "支付场景"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "final",
+      "target": {
+        "type": "prompt",
+        "file": "references/final.md",
+        "section": "展示完整性"
+      },
+      "action": "补全展示"
+    }
+  ],
+  "falsifiable_prediction": "展示 final 通过率 +5pp，支付场景不降",
+  "severity": "S3",
+  "severity_source": "rubric",
+  "deterministic_hits": []
+}

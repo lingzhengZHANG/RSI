@@ -1,0 +1,62 @@
+{
+  "id": "EXP-MUSIC-PLAN-6721",
+  "domain": "music",
+  "scope": "skill",
+  "skill": "playlist_edit",
+  "stage": "plan",
+  "signature": "music|playlist_edit|plan|missing_constraint_check",
+  "root_cause_type": "missing_constraint_check",
+  "severity": "S2",
+  "trigger": {
+    "query_type": "歌单续写",
+    "condition": "用户给出总时长或总数量约束",
+    "exclude": [
+      "纯推荐",
+      "只要风格不要数量"
+    ]
+  },
+  "symptom": "计划阶段没有回算生成曲目的总时长，导致最终歌单不满足用户给出的总时长约束。",
+  "evidence": [
+    {
+      "trace_id": "T-1001",
+      "anchor": "plan.step[3]",
+      "quote": "plan.step[3] 计划生成 12 首歌，未回算总时长"
+    },
+    {
+      "trace_id": "T-1002",
+      "anchor": "plan.step[2]",
+      "quote": "plan.step[2]: 用户硬约束为 20 首，规划结果仅 15 首，并且缺少回算校验字段"
+    },
+    {
+      "trace_id": "T-1003",
+      "anchor": "plan.step[4]",
+      "quote": "plan.step[4] 计划总时长 41 分钟，用户约束 30 分钟，差异 +11 分钟未回算"
+    },
+    {
+      "trace_id": "T-1004",
+      "anchor": "plan.step[3]",
+      "quote": "约束校验缺项：未核对总时长是否等于 45 分钟"
+    },
+    {
+      "trace_id": "T-1005",
+      "anchor": "plan.step[2]",
+      "quote": "constraint.total_duration=30min：plan.step[2] 未标注总时长，缺回算汇总字段"
+    }
+  ],
+  "root_cause": "plan 阶段缺少对总时长、总数量等硬性约束的回算校验节点。",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/plan.md",
+    "section": "约束校验"
+  },
+  "counterexamples": [
+    "T-9001",
+    "T-9002"
+  ],
+  "falsifiable_prediction": "在 plan 阶段增加总时长回算节点后，带时长约束的 plan 样本通过率提升 10pp，不带约束的样本通过率不下降。",
+  "support_count": 5,
+  "status": "active",
+  "created_at": "2026-12-15T10:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "T-2002",
+  "domain": "browser",
+  "skill": "web_navigate",
+  "query_type": "页面操作",
+  "created_at": "2026-12-17T16:00:00+08:00",
+  "analyzed_at": "2026-12-22T00:00:00+08:00",
+  "versions": {
+    "agent": "v1.4.2",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "worker",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "fail",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "own_error",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "verification_failed",
+  "symptom": "worker 点击了错误的按钮，页面跳转到了设置页而非目标页面。",
+  "root_cause": "worker 阶段在页面存在多个相似按钮、语义不明确时，未在点击前核对按钮文本或语义，就执行了点击。",
+  "evidence": [
+    {
+      "trace_id": "T-2002",
+      "anchor": "worker.step[4]",
+      "quote": "worker.step[4].target: 点击前缺少按钮文本确认，实际命中的是设置入口按钮"
+    }
+  ],
+  "trigger": {
+    "query_type": "页面操作",
+    "condition": "页面存在多个相似按钮且当前步骤为点击操作",
+    "exclude": [
+      "页面只有一个明确按钮"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "worker",
+      "target": {
+        "type": "prompt",
+        "file": "references/worker.md",
+        "section": "元素选择与确认"
+      },
+      "action": "在点击相似按钮前强制二次确认按钮文本与预期目标一致"
+    }
+  ],
+  "falsifiable_prediction": "在存在多个相似按钮的页面操作任务中，加入点击前二次确认后，worker 通过率提升至少 10pp，且只有单个按钮的场景通过率不下降。",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "produced_by": {
+    "provider": "qoder",
+    "model": "default"
+  }
+}

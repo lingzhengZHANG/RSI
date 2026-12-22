@@ -1,0 +1,44 @@
+{
+  "id": "EXP-OFFICE-SESSION_CONTEXT-3952",
+  "domain": "office",
+  "scope": "skill",
+  "skill": "doc_generate",
+  "stage": "session_context",
+  "signature": "office|doc_generate|session_context|missing_context",
+  "trigger": {
+    "query_type": "文档生成",
+    "condition": "多轮对话",
+    "exclude": [
+      "单轮"
+    ]
+  },
+  "symptom": "遗漏用户历史对话中提到的格式要求",
+  "evidence": [
+    {
+      "trace_id": "E-4002-r1",
+      "anchor": "session_context.history",
+      "quote": "遗漏用户历史对话中提到的格式要求"
+    },
+    {
+      "trace_id": "E-4002",
+      "anchor": "session_context.attachment",
+      "quote": "未读取用户已上传的附件内容，生成文档与附件无关"
+    }
+  ],
+  "root_cause": "session_context 漏取历史格式要求",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/session-context.md",
+    "section": "历史读取"
+  },
+  "counterexamples": [
+    "P-8001",
+    "P-8002"
+  ],
+  "falsifiable_prediction": "多轮 session_context 通过率 +11pp，单轮不降",
+  "support_count": 2,
+  "status": "active",
+  "created_at": "2026-12-21T10:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

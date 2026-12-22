@@ -1,0 +1,15 @@
+{
+  "trace_id": "T-1006",
+  "domain": "music",
+  "skill": "recommend",
+  "failed_stage": "plan",
+  "stage_findings": {"session_context": "pass", "plan": "fail", "worker": "pass", "final": "pass", "session_update": "pass", "card": "pass", "web_knowledge": "pass"},
+  "root_cause_type": "ignored_user_pref",
+  "symptom": "推荐计划忽略了用户明确的曲风偏好",
+  "root_cause": "plan 阶段未把用户偏好作为硬条件传递",
+  "trigger": {"query_type": "歌曲推荐", "condition": "用户明确指定曲风偏好", "exclude": ["用户未指定偏好"]},
+  "evidence": [{"trace_id": "T-1006", "anchor": "plan.step[1]", "quote": "用户说只要轻快民谣，计划里出现重金属"}],
+  "repair_hints": [{"stage": "plan", "target": {"type": "prompt", "file": "references/plan.md", "section": "偏好传递"}, "action": "将用户偏好列为硬条件"}],
+  "falsifiable_prediction": "带明确曲风偏好的推荐样本通过率 +8pp",
+  "created_at": "2026-12-17"
+}

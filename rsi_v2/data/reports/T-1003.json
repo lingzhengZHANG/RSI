@@ -1,0 +1,67 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "T-1003",
+  "domain": "music",
+  "skill": "playlist_edit",
+  "query_type": "歌单续写",
+  "created_at": "2026-12-16T09:00:00+08:00",
+  "analyzed_at": "2026-12-16T09:00:00+08:00",
+  "versions": {
+    "agent": "v1.4.2",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "plan",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "fail",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "own_error",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "missing_constraint_check",
+  "symptom": "计划未回算总时长，生成结果超出约束",
+  "root_cause": "plan 阶段缺少硬约束回算校验节点",
+  "evidence": [
+    {
+      "trace_id": "T-1003",
+      "anchor": "plan.step[4]",
+      "quote": "目标 30 分钟，计划约 41 分钟"
+    }
+  ],
+  "trigger": {
+    "query_type": "歌单续写",
+    "condition": "用户给出总时长或总数量约束",
+    "exclude": [
+      "纯推荐",
+      "只要风格不要数量"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "plan",
+      "target": {
+        "type": "prompt",
+        "file": "references/plan.md",
+        "section": "约束校验"
+      },
+      "action": "增加总时长回算节点"
+    }
+  ],
+  "falsifiable_prediction": "带时长约束的 plan 样本通过率 +10pp，不带约束样本不降",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "deterministic_hits": []
+}

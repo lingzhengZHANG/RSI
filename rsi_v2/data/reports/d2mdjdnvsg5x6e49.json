@@ -1,0 +1,72 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "d2mdjdnvsg5x6e49",
+  "domain": "music",
+  "skill": "recommend",
+  "query_type": "歌曲推荐",
+  "created_at": "2026-12-15T10:00:00+08:00",
+  "analyzed_at": "2026-12-15T10:00:00+08:00",
+  "versions": {
+    "agent": "v1.4.2",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "session_update",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "fail",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "own_error",
+    "card": "pass"
+  },
+  "root_cause_type": "handoff_loss",
+  "symptom": "上一轮 lastAction 被本轮动作摘要覆盖，多轮上下文丢失",
+  "root_cause": "session_update 把『仅作参考』的 lastAction 当成本轮要维护的字段，用本轮摘要覆盖了上一轮动作记录",
+  "evidence": [
+    {
+      "trace_id": "d2mdjdnvsg5x6e49",
+      "anchor": "session_update.lastAction",
+      "quote": "lastAction 被更新：由上一轮（第一轮推送11首）改写为本轮（第二轮推送10首）摘要，违反规则5「禁止更新，必须完整保留」；其余项维护正确（intent/topic 延续、slots 增量追加第二轮推送歌曲、recentTopics 未变动、searchKey/targetNum/freeFlag 符合规则）"
+    }
+  ],
+  "trigger": {
+    "query_type": "歌曲推荐",
+    "condition": "多轮会话且上一轮已有 lastAction",
+    "exclude": [
+      "单轮会话"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "session_update",
+      "target": {
+        "type": "prompt",
+        "file": "references/session-update.md",
+        "section": "lastAction 维护规则"
+      },
+      "action": "明确 lastAction 仅作参考、必须逐字保留上一轮原文，并补正反例"
+    }
+  ],
+  "falsifiable_prediction": "多轮样本 session_update 通过率 +10pp，单轮样本不降",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "deterministic_hits": [],
+  "query": "推荐些王力宏的歌",
+  "raw_root_cause": "会话状态维护（session_update）执行错误：lastAction 被错误改写为本轮（第二轮推送10首）的动作摘要，违反了「仅作参考、禁止更新、必须完整保留」的规则，导致上一轮（第一轮推送11首）的会话动作记录丢失。该问题归因于本阶段执行错误，输入（上一轮 lastAction 原文）正确、worker 及下游各阶段均无异常。",
+  "recommendations": [
+    "session_update 维护 lastAction 时应严格只读参考上一轮记录，禁止用本轮动作摘要覆盖改写，确保多轮会话中上一轮动作完整保留。"
+  ],
+  "source_report": "auto_analysis_demo/data/analysis_result/20261215_music_d2mdjdnvsg5x6e49.json"
+}

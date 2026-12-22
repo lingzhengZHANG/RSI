@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI 自进化总览与流程图</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#F6F7F9;
+    --surface:#FFFFFF;
+    --surface-2:#F0F2F5;
+    --text:#14171C;
+    --muted:#5C6470;
+    --border:#E2E6EB;
+    --brand:#0F9A56;
+    --brand-soft:#E8FFF2;
+    --brand-text:#004D26;
+    --warn:#B45309;
+    --warn-soft:#FFF4E5;
+    --danger:#C0392B;
+    --danger-soft:#FDECEA;
+    --radius:10px;
+    --radius-lg:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --bg:#0E1114;
+      --surface:#171B1F;
+      --surface-2:#1E2328;
+      --text:#E8EAED;
+      --muted:#9AA3AD;
+      --border:#2A3037;
+      --brand:#32F08C;
+      --brand-soft:#0B2E1D;
+      --brand-text:#C8FFDF;
+      --warn:#F0A94A;
+      --warn-soft:#2E2007;
+      --danger:#FF7B6E;
+      --danger-soft:#33110D;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font:400 15px/1.65 "SF Pro Text","PingFang SC",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:44px 22px 72px;}
+  header .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  header .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);}
+  h1{margin:10px 0 6px;font-size:30px;line-height:1.3;font-weight:600;letter-spacing:-.01em;}
+  header p{margin:0;color:var(--muted);font-size:14px;}
+  h2{
+    margin:44px 0 16px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;
+  }
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:20px 22px;
+  }
+
+  /* 全链路 */
+  .chain{display:flex;flex-direction:column;gap:10px;}
+  .chain-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .node{
+    background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+    padding:9px 12px;font-size:13px;line-height:1.4;white-space:nowrap;
+  }
+  .node b{display:block;font-weight:600;font-size:13.5px;}
+  .node span{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;}
+  .node.main{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-text);}
+  .node.main span{color:var(--brand-text);opacity:.85;}
+  .node.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn);}
+  .arrow{color:var(--muted);font-weight:600;font-size:16px;line-height:1;}
+  .arrow.brand{color:var(--brand);}
+  .chain-label{font-size:12px;color:var(--muted);margin:2px 0 4px;}
+
+  /* 三套系统 SVG */
+  .diagram{width:100%;height:auto;display:block;}
+  .d-box{fill:var(--surface-2);stroke:var(--border);}
+  .d-box-brand{fill:var(--brand-soft);stroke:var(--brand);}
+  .d-title{fill:var(--text);font:600 14px "SF Pro Text","PingFang SC",system-ui,sans-serif;}
+  .d-sub{fill:var(--muted);font:400 11.5px "SF Pro Text","PingFang SC",system-ui,sans-serif;}
+  .d-brand-title{fill:var(--brand-text);font:600 14px "SF Pro Text","PingFang SC",system-ui,sans-serif;}
+  .d-brand-sub{fill:var(--brand-text);font:400 11.5px "SF Pro Text","PingFang SC",system-ui,sans-serif;}
+  .d-arrow{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .d-arrow-brand{stroke:var(--brand);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 5;}
+  .d-label{fill:var(--muted);font:500 11.5px "SF Pro Text","PingFang SC",system-ui,sans-serif;}
+
+  /* 经验生命周期 */
+  .life{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
+  .life-step{
+    background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 10px;position:relative;
+  }
+  .life-step:not(:last-child)::after{
+    content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:14px;z-index:2;
+  }
+  .life-step .num{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;}
+  .life-step .name{font-size:13.5px;font-weight:600;margin-top:4px;}
+  .life-step .desc{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+  .life-step.on{background:var(--brand-soft);border-color:var(--brand);}
+  .life-step.on .name{color:var(--brand-text);}
+  .life-step.on .desc{color:var(--brand-text);opacity:.85;}
+
+  /* 五阶段 */
+  .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+  .phase{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:16px 14px;display:flex;flex-direction:column;gap:8px;
+  }
+  .phase.now{border-color:var(--brand);}
+  .phase .code{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;}
+  .phase.now .code{color:var(--brand);}
+  .phase h3{margin:0;font-size:15px;font-weight:600;}
+  .phase p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .phase .exit{
+    margin-top:auto;padding-top:8px;border-top:1px dashed var(--border);
+    font-size:11.5px;color:var(--muted);line-height:1.45;
+  }
+  .phase .exit b{color:var(--text);font-weight:600;}
+
+  /* 两栏表 */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .panel{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:18px 20px;
+  }
+  .panel h3{margin:0 0 10px;font-size:15px;font-weight:600;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th,td{text-align:left;padding:7px 0;border-bottom:1px solid var(--border);vertical-align:top;}
+  th{color:var(--muted);font-weight:500;font-size:11.5px;}
+  tr:last-child td{border-bottom:none;}
+  .tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;background:var(--surface-2);color:var(--muted);}
+  .tag.brand{background:var(--brand-soft);color:var(--brand-text);}
+  .tag.doing{background:var(--warn-soft);color:var(--warn);}
+  .tag.warn{background:var(--warn-soft);color:var(--warn);}
+
+  /* 可行性结论 */
+  .feas{
+    margin-top:14px;padding:12px 16px;background:var(--brand-soft);border:1px solid var(--brand);
+    border-radius:var(--radius);color:var(--brand-text);font-size:13.5px;line-height:1.6;
+  }
+  .feas b{font-weight:600;}
+
+  /* 案例卡 */
+  .case h3{margin:0 0 4px;font-size:15px;font-weight:600;}
+  .case .case-sub{margin:0 0 10px;font-size:12px;color:var(--muted);}
+  .case td:first-child{width:110px;color:var(--muted);font-size:12px;white-space:nowrap;}
+  .case td b.k{color:var(--text);font-weight:600;}
+
+  footer{margin-top:34px;font-size:12px;color:var(--muted);text-align:center;}
+
+  @media (max-width:820px){
+    .life{grid-template-columns:1fr 1fr;}
+    .life-step::after{display:none;}
+    .phases{grid-template-columns:1fr 1fr;}
+    .two{grid-template-columns:1fr;}
+    h1{font-size:24px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .phase,.panel,.card{break-inside:avoid;box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span>RSI · 自进化总览</div>
+    <h1>一页看懂：从 badcase 到经验，再到安全上线</h1>
+    <p>music / browser 双域 · 分析 Agent 已在线上真实运行（fetch → 7 阶段并行评测 → report.json）· 进化 Agent 骨架已在本机跑通</p>
+  </header>
+
+  <h2>全链路流程图</h2>
+  <div class="card chain">
+    <div class="chain-label">① 生产（数据怎么来）</div>
+    <div class="chain-row">
+      <div class="node"><b>用户请求</b><span>query</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>业务服务</b><span>music / browser</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>Agent 流程</b><span>plan · worker · final</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>轨迹日志</b><span>7 段数据 + 三个版本号</span></div>
+    </div>
+
+    <div class="chain-label">② 判定（分析 Agent，已上线）</div>
+    <div class="chain-row">
+      <div class="node"><b>fetch</b><span>取数 + 解析 + 快检</span></div>
+      <span class="arrow">→</span>
+      <div class="node main"><b>7 阶段并行评测</b><span>7 个评测员各判一段</span></div>
+      <span class="arrow brand">→</span>
+      <div class="node main"><b>归因合成</b><span>合并结论 + 跨阶段归因</span></div>
+      <span class="arrow brand">→</span>
+      <div class="node main"><b>report.json</b><span>唯一评测产物</span></div>
+      <span class="arrow brand">→</span>
+      <div class="node"><b>upload 上链</b><span>拿 url 给人看</span></div>
+    </div>
+
+    <div class="chain-label">③ 沉淀（台账）</div>
+    <div class="chain-row">
+      <div class="node main"><b>台账 Ledger</b><span>每条 badcase 一行</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>用户反馈</b><span>点踩 / 投诉 / 重试</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>反馈合并</b><span>按 traceid 对上</span></div>
+    </div>
+
+    <div class="chain-label">④ 进化（进化 Agent，本机骨架已跑通）</div>
+    <div class="chain-row">
+      <div class="node"><b>经验卡</b><span>触发条件 + 证据 + 预测</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>签名聚类</b><span>同签名 ≥ 2 次</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>找反例</b><span>同场景通过的 ≥ 2 条</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>三层库</b><span>skill / domain / global</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>检索注入</b><span>prompt 少而精 / skill Top-k</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>补丁 + 回测 + 门禁</b><span>P2 / P3</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>灰度上线</b><span>影子 → 小流量 → 全量</span></div>
+    </div>
+    <div class="chain-label">⑤ 回流：上线后的新 badcase 回到 ①，持续循环</div>
+  </div>
+
+  <h2>三套系统怎么联通</h2>
+  <div class="card">
+    <svg class="diagram" viewBox="0 0 720 460" role="img" aria-label="业务服务、分析 Agent、进化 Agent 联通示意图">
+      <defs>
+        <marker id="a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" style="fill:var(--muted)"/>
+        </marker>
+        <marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L7 4 L1 7 Z" style="fill:var(--brand)"/>
+        </marker>
+      </defs>
+
+      <rect class="d-box" x="36" y="36" width="190" height="76" rx="12"/>
+      <text class="d-title" x="56" y="66">业务服务</text>
+      <text class="d-sub" x="56" y="88">写轨迹 + 清单 + 版本号</text>
+
+      <rect class="d-box-brand" x="286" y="36" width="190" height="76" rx="12"/>
+      <text class="d-brand-title" x="306" y="66">分析 Agent</text>
+      <text class="d-brand-sub" x="306" y="88">7 阶段并行评测 → report.json</text>
+
+      <rect class="d-box" x="286" y="356" width="190" height="70" rx="12"/>
+      <text class="d-title" x="306" y="386">进化 Agent</text>
+      <text class="d-sub" x="306" y="406">攒经验 + 提补丁（人审后回流）</text>
+
+      <rect class="d-box" x="36" y="196" width="190" height="70" rx="12"/>
+      <text class="d-title" x="56" y="224">用户反馈</text>
+      <text class="d-sub" x="56" y="244">点踩 / 投诉 / 重试</text>
+
+      <rect class="d-box-brand" x="286" y="196" width="190" height="70" rx="12"/>
+      <text class="d-brand-title" x="306" y="224">台账 Ledger</text>
+      <text class="d-brand-sub" x="306" y="244">每条 badcase 一行</text>
+
+      <path class="d-arrow" d="M226 74 H280" marker-end="url(#a1)"/>
+      <text class="d-label" x="232" y="26">① 清单 + 轨迹</text>
+
+      <path class="d-arrow" d="M381 112 V190" marker-end="url(#a1)"/>
+      <text class="d-label" x="390" y="150">② report</text>
+
+      <path class="d-arrow" d="M131 112 V190" marker-end="url(#a1)"/>
+      <text class="d-label" x="140" y="150">③ 反馈</text>
+
+      <path class="d-arrow" d="M226 231 H280" marker-end="url(#a1)"/>
+      <text class="d-label" x="230" y="220">④ 合并</text>
+
+      <path class="d-arrow-brand" d="M381 266 V350" marker-end="url(#a2)"/>
+      <text class="d-label" x="390" y="306">⑤ 读台账</text>
+
+      <path class="d-arrow-brand" d="M286 391 H20 V74 H30" marker-end="url(#a2)"/>
+      <text class="d-label" x="26" y="330">⑥ 补丁回流（人审后）</text>
+    </svg>
+  </div>
+
+  <h2>一条 badcase 走一遍（示例歌手案例）</h2>
+  <div class="card case">
+    <h3>「推荐些示例歌手的歌」</h3>
+    <p class="case-sub">来自 auto_analysis_demo 的评测样例（traceid 已脱敏）· 第二轮提问，上一轮已推过一批歌曲</p>
+    <table>
+      <tr><td>1 · 取数快检</td><td><b class="k">fetch</b> 拉轨迹 + 解析清洗 + 快检，7 段评测数据就绪</td></tr>
+      <tr><td>2 · 并行评测</td><td>7 个评测员各判一段：<b class="k">6 个 pass</b>，session_update 判 <b class="k">fail</b></td></tr>
+      <tr><td>3 · 失败原因</td><td>上一轮的 <b class="k">lastAction 被本轮摘要覆盖</b>，违反「仅作参考、禁止更新、必须完整保留」规则</td></tr>
+      <tr><td>4 · 归因结论</td><td>report.json：<b class="k">conclusion = fail</b>，根因 = 会话状态维护执行错误（多轮上下文受损）</td></tr>
+      <tr><td>5 · 落台账</td><td>一行：music · recommend · <b class="k">session_update</b> · 严重度 S2 · 根因类型 handoff_loss</td></tr>
+      <tr><td>6 · 攒经验</td><td>签名 <b class="k">music|recommend|session_update|handoff_loss</b> 再出现 + 反例齐全 → 经验注入 session-update 规则</td></tr>
+    </table>
+  </div>
+
+  <h2>经验是怎么攒起来的</h2>
+  <div class="card">
+    <div class="life">
+      <div class="life-step on">
+        <div class="num">01</div>
+        <div class="name">单条报告</div>
+        <div class="desc">report.json 指出哪个阶段错了</div>
+      </div>
+      <div class="life-step on">
+        <div class="num">02</div>
+        <div class="name">候选卡</div>
+        <div class="desc">补上触发条件、证据、预测 → candidate</div>
+      </div>
+      <div class="life-step on">
+        <div class="num">03</div>
+        <div class="name">签名聚类</div>
+        <div class="desc">domain|skill|stage|根因，同签名 ≥ 2 次</div>
+      </div>
+      <div class="life-step on">
+        <div class="num">04</div>
+        <div class="name">找反例</div>
+        <div class="desc">同场景但成功的样本 ≥ 2 条</div>
+      </div>
+      <div class="life-step on">
+        <div class="num">05</div>
+        <div class="name">可注入</div>
+        <div class="desc">active：进三层库，skill 检索 Top-k</div>
+      </div>
+      <div class="life-step">
+        <div class="num">06</div>
+        <div class="name">验证与淘汰</div>
+        <div class="desc">复发率降 → verified；零命中 / TTL 到期 → 下架</div>
+      </div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12px;color:var(--muted);">绿色 01–05 步已在本机 scaffold 上跑通（提取 → 聚类 → 反例 → 入库 → 检索）；06 需要上线后的真实复发率，属 P2/P3。</p>
+  </div>
+
+  <h2>五阶段路线</h2>
+  <div class="phases">
+    <div class="phase now">
+      <div class="code">P0 · 当前</div>
+      <h3>打通与稳定</h3>
+      <p>分析 Agent 已在线上；接台账双写 + 反馈合并 + 版本打标</p>
+      <div class="exit"><b>出口</b>：连续 3 天全量进台账，字段完整率 &gt;95%</div>
+    </div>
+    <div class="phase">
+      <div class="code">P1 <span class="tag doing">进行中</span></div>
+      <h3>经验层</h3>
+      <p>经验卡、签名聚类、反例、三层库（scaffold 已跑通 demo）</p>
+      <div class="exit"><b>出口</b>：100 条中 ≥50% 能被经验解释</div>
+    </div>
+    <div class="phase">
+      <div class="code">P2</div>
+      <h3>补丁与回测</h3>
+      <p>三集切分、规则+模型双打分、泛化差</p>
+      <div class="exit"><b>出口</b>：5 个补丁有泛化差，至少 1 个被拒</div>
+    </div>
+    <div class="phase">
+      <div class="code">P3</div>
+      <h3>门禁与灰度</h3>
+      <p>硬门槛、影子流量、一键回滚</p>
+      <div class="exit"><b>出口</b>：1 次完整闭环 + 1 次回滚演练</div>
+    </div>
+    <div class="phase">
+      <div class="code">P4</div>
+      <h3>受控自动进化</h3>
+      <p>只自动改文本层，人抽审</p>
+      <div class="exit"><b>出口</b>：采纳率稳定，回退率不升</div>
+    </div>
+  </div>
+
+  <h2>RSI 可行吗：一边已经有了，一边还差什么</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>已经有的（判定 + 经验积累）</h3>
+      <table>
+        <tr><td><span class="tag brand">真实运行</span></td><td>分析 Agent：主 agent 编排 + 7 个评测员并行 + rubric 规则文件，每天产出结构化 report.json</td></tr>
+        <tr><td><span class="tag brand">真实运行</span></td><td>报告自带结论：conclusion / 各阶段结论 / root_cause / recommendations，不需要再解析人话</td></tr>
+        <tr><td><span class="tag brand">本机跑通</span></td><td>进化 Agent 骨架：提取 → 聚类 → 反例 → 三层库 → 检索 → 周报（纯 Python 标准库）</td></tr>
+        <tr><td><span class="tag brand">样例验证</span></td><td>评测样例（示例歌手案例）+ 合成数据都已走通全流程</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>还差的（沉淀 + 安全上线）</h3>
+      <table>
+        <tr><td><span class="tag">P0</span></td><td>台账双写桥接层（约 4 个函数）+ 反馈按 traceid 合并</td></tr>
+        <tr><td><span class="tag">P1</span></td><td>把 scaffold 从样例数据切到真实脱敏数据，人工评估聚类质量</td></tr>
+        <tr><td><span class="tag">P2/P3</span></td><td>补丁回测三件套、门禁矩阵、灰度与一键回滚</td></tr>
+        <tr><td><span class="tag">P4</span></td><td>文本层自动提补丁 + 人工抽审</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="feas">
+    <b>结论：可行。</b>判定端已经真实存在且输出稳定，「读」侧就绪；「改」侧最难的提取/聚类/反例逻辑已用标准库骨架验证。
+    剩下的工作按 P0 → P4 逐级推进，每一级都有可量化的出口条件；风险最大的自动修改放在最后，且只改文本层、人抽审。
+  </div>
+
+  <h2>两个必须记住的定义</h2>
+  <div class="two">
+    <div class="panel">
+      <h3>严重度 S1–S4</h3>
+      <table>
+        <tr><th>级别</th><th>含义</th></tr>
+        <tr><td><span class="tag warn">S1</span></td><td>安全 / 资损 / 隐私 / 大面积不可用，规则直接判</td></tr>
+        <tr><td><span class="tag brand">S2</span></td><td>核心需求没满足、答案错误、任务没完成（如：示例歌手案例——会话状态丢失）</td></tr>
+        <tr><td><span class="tag">S3</span></td><td>能完成但体验差：啰嗦、格式乱、多轮</td></tr>
+        <tr><td><span class="tag">S4</span></td><td>边缘、低频、主观偏好、难复现</td></tr>
+      </table>
+      <p style="margin:10px 0 0;font-size:12px;color:var(--muted);">示例歌手案例判 S2：歌曲推荐完成，但上一轮动作记录丢失，多轮体验受损。</p>
+    </div>
+    <div class="panel">
+      <h3>三个版本号</h3>
+      <table>
+        <tr><th>版本</th><th>回答的问题</th></tr>
+        <tr><td><b>agent 版本</b></td><td>被测系统改了吗？（主 agent 编排 + 各阶段提示词）</td></tr>
+        <tr><td><b>rubric 版本</b></td><td>尺子（评测规则 references）改了吗？</td></tr>
+        <tr><td><b>模型版本</b></td><td>底层模型变了吗？（模型名 + 日期 + 温度）</td></tr>
+      </table>
+      <p style="margin:10px 0 0;font-size:12px;color:var(--muted);">三个都要记进每条记录，否则指标一变就说不清原因。</p>
+    </div>
+  </div>
+
+  <footer>详细机制见 02-关键机制.md · 分阶段步骤与 SOP 见 03-执行手册与SOP.md</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "E-4002-r1",
+  "domain": "office",
+  "skill": "doc_generate",
+  "query_type": "文档生成",
+  "created_at": "2026-12-21T10:00:00+08:00",
+  "analyzed_at": "2026-12-21T10:00:00+08:00",
+  "versions": {
+    "agent": "v1.5.0",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "session_context",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "fail",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "own_error",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "missing_context",
+  "symptom": "遗漏用户历史对话中提到的格式要求",
+  "root_cause": "session_context 漏取历史格式要求",
+  "evidence": [
+    {
+      "trace_id": "E-4002-r1",
+      "anchor": "session_context.history",
+      "quote": "遗漏用户历史对话中提到的格式要求"
+    }
+  ],
+  "trigger": {
+    "query_type": "文档生成",
+    "condition": "多轮对话",
+    "exclude": [
+      "单轮"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "session_context",
+      "target": {
+        "type": "prompt",
+        "file": "references/session-context.md",
+        "section": "历史读取"
+      },
+      "action": "补读历史"
+    }
+  ],
+  "falsifiable_prediction": "多轮 session_context 通过率 +11pp，单轮不降",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "deterministic_hits": []
+}

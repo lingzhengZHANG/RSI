@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI · 04 业务新洞察：可新增的高科技 × 必须改进的地方</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#F6F7F9;
+    --surface:#FFFFFF;
+    --surface-2:#F0F2F5;
+    --text:#14171C;
+    --muted:#5C6470;
+    --border:#E2E6EB;
+    --brand:#0F9A56;
+    --brand-soft:#E8FFF2;
+    --brand-text:#004D26;
+    --warn:#B45309;
+    --warn-soft:#FFF4E5;
+    --danger:#C0392B;
+    --danger-soft:#FDECEA;
+    --blue:#1D5FBF;
+    --blue-soft:#EAF2FF;
+    --purple:#6D3FC4;
+    --purple-soft:#F2ECFF;
+    --radius:10px;
+    --radius-lg:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --bg:#0E1114;
+      --surface:#171B1F;
+      --surface-2:#1E2328;
+      --text:#E8EAED;
+      --muted:#9AA3AD;
+      --border:#2A3037;
+      --brand:#32F08C;
+      --brand-soft:#0B2E1D;
+      --brand-text:#C8FFDF;
+      --warn:#F0A94A;
+      --warn-soft:#2E2007;
+      --danger:#FF7B6E;
+      --danger-soft:#33110D;
+      --blue:#7AB0FF;
+      --blue-soft:#0D2340;
+      --purple:#B79AFF;
+      --purple-soft:#241A3D;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-padding-top:64px;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font:400 15px/1.68 "SF Pro Text","PingFang SC",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px 80px;}
+
+  /* Nav */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:saturate(160%) blur(10px);-webkit-backdrop-filter:saturate(160%) blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-in{max-width:1120px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:16px;}
+  .brand{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;white-space:nowrap;}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);}
+  .brand small{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:2px;}
+  .nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;}
+  .nav-links::-webkit-scrollbar{display:none;}
+  .nav-links a{color:var(--muted);font-size:12.5px;padding:5px 9px;border-radius:7px;white-space:nowrap;}
+  .nav-links a:hover{color:var(--text);background:var(--surface-2);text-decoration:none;}
+
+  /* Hero */
+  .hero{padding:46px 0 10px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .eyebrow .pill{width:7px;height:7px;border-radius:50%;background:var(--brand);}
+  h1{margin:12px 0 8px;font-size:clamp(28px,4.4vw,42px);line-height:1.22;font-weight:650;letter-spacing:-.015em;}
+  h1 em{font-style:normal;color:var(--brand);}
+  .sub{max-width:860px;color:var(--muted);font-size:15.5px;margin:0;}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 18px;}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 16px 14px;box-shadow:var(--shadow);}
+  .stat b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:680;}
+  .stat b span{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0;}
+  .stat p{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+  .strategy{
+    background:var(--brand-soft);border:1px solid color-mix(in srgb, var(--brand) 38%, transparent);
+    color:var(--brand-text);border-radius:var(--radius-lg);padding:16px 18px;
+    font-size:14.5px;line-height:1.65;
+  }
+  .strategy b{font-weight:650;}
+
+  /* Section */
+  section{margin-top:54px;}
+  .sec-head{margin-bottom:18px;}
+  .sec-idx{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--brand);font-weight:700;}
+  h2{font-size:clamp(21px,2.7vw,27px);line-height:1.3;margin:5px 0 6px;font-weight:650;letter-spacing:-.01em;}
+  h2 em{font-style:normal;color:var(--muted);font-weight:500;font-size:.72em;margin-left:6px;letter-spacing:0;}
+  .sec-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:900px;}
+
+  /* Cards & grids */
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 18px 16px;box-shadow:var(--shadow);}
+  .card h3{margin:0 0 8px;font-size:15.5px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card p{margin:0;color:var(--muted);font-size:13.3px;line-height:1.62;}
+  .card p + p{margin-top:7px;}
+  .num-badge{
+    display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 6px;
+    border-radius:6px;background:var(--brand-soft);color:var(--brand-text);font-size:11.5px;font-weight:700;font-family:ui-monospace,Menlo,monospace;
+  }
+  .num-badge.red{background:var(--danger-soft);color:var(--danger);}
+  .num-badge.blue{background:var(--blue-soft);color:var(--blue);}
+  .num-badge.purple{background:var(--purple-soft);color:var(--purple);}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap;}
+  .tag.brand{background:var(--brand-soft);color:var(--brand-text);}
+  .tag.warn{background:var(--warn-soft);color:var(--warn);}
+  .tag.red{background:var(--danger-soft);color:var(--danger);}
+  .tag.blue{background:var(--blue-soft);color:var(--blue);}
+  .tag.purple{background:var(--purple-soft);color:var(--purple);}
+  .refs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+  .ref{font-family:ui-monospace,Menlo,monospace;font-size:10.8px;padding:1px 6px;border-radius:5px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);}
+  .kv{font-size:12.8px;color:var(--muted);margin-top:8px;line-height:1.6;}
+  .kv b{color:var(--text);font-weight:600;}
+
+  /* Table */
+  .tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);}
+  table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:680px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+  th{font-size:11.5px;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td b{font-weight:600;}
+  .ok{color:var(--brand);font-weight:600;}
+  .warn-txt{color:var(--warn);font-weight:600;}
+
+  /* top5 */
+  .top5{display:grid;gap:10px;}
+  .top5-item{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);}
+  .top5-item .rank{width:28px;height:28px;border-radius:8px;background:var(--brand);color:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  @media (prefers-color-scheme: dark){.top5-item .rank{color:#08130C;}}
+  .top5-item h4{margin:0;font-size:14px;font-weight:650;}
+  .top5-item p{margin:3px 0 0;font-size:12.5px;color:var(--muted);}
+  .top5-item .side{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+
+  /* Don't-do strip */
+  .dont{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;}
+  .dont .d{background:var(--warn-soft);border-radius:var(--radius-lg);padding:14px 16px;color:var(--warn);font-size:13px;line-height:1.6;}
+  .dont .d b{display:block;font-weight:650;margin-bottom:2px;}
+
+  /* I cards */
+  .improve-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .improve{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:17px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;}
+  .improve .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+  .improve h3{margin:0;font-size:15px;font-weight:650;}
+  .improve .row{margin-top:8px;font-size:12.9px;line-height:1.62;color:var(--muted);}
+  .improve .row b{color:var(--text);font-weight:600;}
+  .improve .foot{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+
+  /* H filter */
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px;align-items:center;}
+  .fbtn{border:1px solid var(--border);background:var(--surface);color:var(--muted);font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;}
+  .fbtn:hover{color:var(--text);}
+  .fbtn.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;}
+  @media (prefers-color-scheme: dark){.fbtn.on{color:#08130C;}}
+  .h-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .hcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:17px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;}
+  .hcard.hide{display:none;}
+  .hcard .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .hcard h3{margin:0;font-size:15.5px;font-weight:650;}
+  .hcard .fields{display:grid;gap:6px;font-size:12.9px;line-height:1.62;color:var(--muted);}
+  .hcard .fields b{color:var(--text);font-weight:600;}
+  .hcard .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;padding-top:9px;border-top:1px dashed var(--border);}
+
+  /* Stage tabs */
+  .stage-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .stab{border:1px solid var(--border);background:var(--surface);color:var(--muted);font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;cursor:pointer;}
+  .stab:hover{color:var(--text);}
+  .stab.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-text);font-weight:600;}
+  .stage-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow);}
+  .stage-panel h3{margin:0 0 10px;font-size:17px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .stage-panel .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .sp-box{background:var(--surface-2);border-radius:var(--radius);padding:12px 14px;font-size:13px;line-height:1.62;}
+  .sp-box b{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.03em;margin-bottom:3px;font-weight:600;}
+  .sp-box.wide{grid-column:1/-1;}
+
+  /* Trace before/after */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .ba > div{min-width:0;}
+  .ba h4{margin:0 0 8px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:6px;}
+  pre{margin:0;background:#0F1419;color:#DCE4EC;border-radius:var(--radius-lg);padding:14px 16px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px/1.62 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  .ba ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:12.8px;line-height:1.65;}
+  .callout{margin-top:14px;background:var(--blue-soft);color:var(--blue);border-radius:var(--radius-lg);padding:14px 16px;font-size:13.3px;line-height:1.65;}
+
+  /* Roadmap */
+  .road{display:grid;gap:10px;}
+  .road-item{display:grid;grid-template-columns:118px 1fr;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow);}
+  .road-when{font-size:12px;font-weight:650;color:var(--brand-text);background:var(--brand-soft);border-radius:9px;padding:8px 10px;height:max-content;text-align:center;line-height:1.4;}
+  .road-body h4{margin:0 0 4px;font-size:14px;font-weight:650;}
+  .road-body p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.62;}
+  .road-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+
+  /* Priority matrix */
+  .matrix{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .quad{border-radius:var(--radius-lg);padding:16px 18px;border:1px solid var(--border);background:var(--surface);}
+  .quad h4{margin:0 0 4px;font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:6px;}
+  .quad p{margin:0 0 10px;font-size:12px;color:var(--muted);}
+  .quad.q1{background:var(--brand-soft);border-color:color-mix(in srgb, var(--brand) 35%, transparent);}
+  .quad.q2{background:var(--blue-soft);border-color:color-mix(in srgb, var(--blue) 30%, transparent);}
+  .quad.q3{background:var(--purple-soft);border-color:color-mix(in srgb, var(--purple) 28%, transparent);}
+  .quad.q4{background:var(--danger-soft);border-color:color-mix(in srgb, var(--danger) 24%, transparent);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:3px 8px;font-size:12px;font-weight:600;}
+
+  /* Rules list */
+  .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .rule{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:13px;line-height:1.62;color:var(--muted);}
+  .rule b{color:var(--text);}
+  .rule .tag{margin-right:4px;}
+
+  /* Checklist */
+  .check{display:grid;gap:8px;}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;font-size:13.3px;line-height:1.6;}
+  .box{width:16px;height:16px;border:1.5px solid var(--muted);border-radius:4px;flex:none;margin-top:3px;}
+
+  /* details appendix */
+  details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;box-shadow:var(--shadow);}
+  summary{cursor:pointer;font-weight:650;font-size:14px;}
+  details table{margin-top:12px;min-width:560px;}
+  details .tbl-wrap{box-shadow:none;border:none;}
+
+  footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;line-height:1.7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+
+  .toTop{position:fixed;right:18px;bottom:18px;z-index:40;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-size:15px;box-shadow:var(--shadow);display:none;}
+  .toTop.show{display:block;}
+
+  @media (max-width:880px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .grid3,.dont{grid-template-columns:1fr;}
+    .improve-grid,.h-grid,.grid2,.ba,.rules,.stage-panel .sp-grid{grid-template-columns:1fr;}
+    .sp-box.wide{grid-column:auto;}
+    .top5-item{grid-template-columns:30px 1fr;}
+    .top5-item .side{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;}
+    .road-item{grid-template-columns:1fr;}
+    .road-when{text-align:left;}
+    .matrix{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+  @media print{
+    .nav,.toTop,.filterbar{display:none;}
+    body{background:#fff;}
+    section{break-inside:avoid;}
+    .card,.improve,.hcard,.quad{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand"><span class="dot"></span>RSI · 04 业务新洞察 <small>47 篇洞察 × music / browser</small></div>
+    <nav class="nav-links" aria-label="章节导航">
+      <a href="#conclusion">结论</a>
+      <a href="#align">现状对照</a>
+      <a href="#improve">必改项</a>
+      <a href="#tech">高科技</a>
+      <a href="#stages">业务映射</a>
+      <a href="#roadmap">路线图</a>
+      <a href="#scorecard">记分卡</a>
+      <a href="#rules">边界</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="eyebrow"><span class="pill"></span>04 · 业务新洞察 · 基于 project4test P0–P4</div>
+    <h1>可新增的<em>高科技</em> × 必须<em>改进</em>的地方</h1>
+    <p class="sub">把 47 篇洞察论文叠到 music / browser 真实业务上：project4test 的骨架不用推倒重来，但要先补「可计量、可归因、可回放」的评测底座，再用五件套把闭环从「改 prompt」升级成「可验证的运行时自进化」。</p>
+    <div class="stats">
+      <div class="stat"><b>8<span>项</span></b><p>必须改进的地方（I-01 ～ I-08）</p></div>
+      <div class="stat"><b>11<span>项</span></b><p>可新增高科技（3 条技术线）</p></div>
+      <div class="stat"><b>3<span>个</span></b><p>结构性缺口：口径 / 编排 / 代差</p></div>
+      <div class="stat"><b>5<span>件</span></b><p>最高优先级动作（现在做）</p></div>
+    </div>
+    <div class="strategy">
+      <b>主策略：</b>先把「可计量、可归因、可回放」的评测底座与 P0/P1 并行做对；再用 <b>约束账本 · 音乐事实核查 Agent · 检索决策器 · 运行时轻量 Supervisor · GEPA 反射式进化引擎</b> 五件套，把经验—补丁闭环升级成可验证的运行时自进化。
+    </div>
+  </section>
+
+  <!-- 0 结论 -->
+  <section id="conclusion">
+    <div class="sec-head">
+      <div class="sec-idx">00 · TL;DR</div>
+      <h2>三个缺口，五件先做的事 <em>先看这页就够</em></h2>
+      <p>引用编号 <code>X/NN</code> = 洞察第 X 文件夹第 NN 篇；<code>★</code> = 未核到 CCF-A 录用（1/09、1/16、3/16），只作工程启发。完整文字见 <a href="04-业务新洞察.md">04-业务新洞察.md</a>。</p>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <h3><span class="num-badge red">缺口 1</span>评测口径还不可计量、经验映射靠手工</h3>
+        <p>02/03 已定义示例歌手案例的字段映射表并手工写出经验卡样例，但真实 report 仍只有文字结论，没有证据锚点等可执行字段；把 raw report 直接喂给 <code>scaffold/evolution/extract.py</code> 会因「缺少证据锚点」整条拒收，每日 ~100 条不能靠人逐条规范化；裁判（7 个 eval-worker）也没做过元评测。</p>
+        <div class="refs"><span class="ref">1/02</span><span class="ref">1/03</span><span class="ref">1/04</span><span class="ref">1/09★</span><span class="ref">1/10</span><span class="ref">1/11</span><span class="ref">3/13</span></div>
+        <div class="kv"><b>对应：</b>I-01 · I-02 · I-03 · I-08</div>
+      </div>
+      <div class="card">
+        <h3><span class="num-badge red">缺口 2</span>编排未对齐预算，外部判据只接了一处</h3>
+        <p>7 个 eval-worker 并行读约 215KB/条 trace，却没做过「同 token 预算 vs 单 agent」的对照；只有 <code>web_knowledge</code> 一个阶段带外部复核工具，其余 6 个阶段纯靠读文本下判断。</p>
+        <div class="refs"><span class="ref">2/02</span><span class="ref">2/07</span><span class="ref">3/11</span><span class="ref">3/16★</span></div>
+        <div class="kv"><b>对应：</b>I-04 · I-06 · I-07</div>
+      </div>
+      <div class="card">
+        <h3><span class="num-badge red">缺口 3</span>仍是「事后、离线、改文本」</h3>
+        <p>洞察 2026 主线已前移：在线监督优于事后归因（3/12）、流程要可回滚（3/14）、反思式 prompt 进化约 1/35 rollout 预算超 GRPO（2/09）、知识密集域用会检索的 PRM 判步级（2/08）。这些能直接变业务增量。</p>
+        <div class="refs"><span class="ref">3/12</span><span class="ref">3/14</span><span class="ref">2/08</span><span class="ref">2/09</span><span class="ref">2/10</span></div>
+        <div class="kv"><b>对应：</b>H-01 ～ H-11</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px;margin:24px 0 10px;font-weight:650;">现在最该做的 5 件事</h3>
+    <div class="top5">
+      <div class="top5-item">
+        <div class="rank">1</div>
+        <div><h4>报告规范 v2 + 证据锚点（I-01）</h4><p>P0 台账映射表已定义、示例歌手样例已手工走通，但每日 ~100 条规范化还靠人。把手工样例固化成可复跑的 report-schema v2：failed_stage / root_cause_type（handoff_loss）/ evidence 锚点 / trigger / patch_target / prediction / versions。</p></div>
+        <div class="side"><span class="tag brand">P0 同步</span><span class="tag">3/01 · 1/09★ · 1/11</span></div>
+      </div>
+      <div class="top5-item">
+        <div class="rank">2</div>
+        <div><h4>约束账本 + 裁判元评测（H-01 / I-03）</h4><p>music 高频 badcase 几乎都是约束组合失败；裁判不可信则自动进化只会放大噪声。先建 golden set（每阶段 30–50 条，含 10% 边界）。</p></div>
+        <div class="side"><span class="tag brand">P0–P1</span><span class="tag">1/02 · 1/03 · 1/10 · 1/11 · 2/05</span></div>
+      </div>
+      <div class="top5-item">
+        <div class="rank">3</div>
+        <div><h4>独立重推 + 首错阶段定位（I-02）</h4><p>上游错会让下游「看起来也错」。每阶段先假设上游正确独立重推应然输出，再由依赖图标出 first_divergent_stage，下游记 cascade、不重复算 badcase。</p></div>
+        <div class="side"><span class="tag brand">P1</span><span class="tag">1/04 · 1/05 · 3/13 · 3/10</span></div>
+      </div>
+      <div class="top5-item">
+        <div class="rank">4</div>
+        <div><h4>音乐事实核查 Agent + 外部判据（I-06 / H-05）</h4><p>final 的专辑/歌手/链接/年份、card 的虚构、session_update 的状态保真都可用工具判；把 CRITIC 式外部判据做成独立、带工具、看轨迹的 Verifier。</p></div>
+        <div class="side"><span class="tag brand">P1–P2</span><span class="tag">2/02 · 2/08 · 3/11 · 1/12</span></div>
+      </div>
+      <div class="top5-item">
+        <div class="rank">5</div>
+        <div><h4>运行时轻量 Supervisor（先影子）+ GEPA 进化引擎（H-08 / H-09）</h4><p>把「纯事后」补成「线上拦截」：规则优先、先影子不改线上；把 P4 自动提补丁升级为可审计的反思—回测—Pareto 循环。</p></div>
+        <div class="side"><span class="tag brand">H-08 影子=P1 起<br>H-09=P2 起</span><span class="tag">3/12 · 3/14 · 2/09 · 2/10</span></div>
+      </div>
+    </div>
+
+    <div class="dont">
+      <div class="d"><b>别在没外部判据时加「再反思一轮」</b>无外部判据的自检通常不涨反跌（2/01）；生产链和评估链同理。</div>
+      <div class="d"><b>别在没做预算对齐前扩 eval 子 agent</b>同 token 预算下，单 agent 在多跳推理上不比多 agent 差（3/16★）。</div>
+      <div class="d"><b>别让模型分单押 / 无 meta-eval 自动改 rubric</b>PRM 有时输给多数投票（2/05），裁判本身也要被评（1/10）。</div>
+    </div>
+  </section>
+
+  <!-- 1 现状对照 -->
+  <section id="align">
+    <div class="sec-head">
+      <div class="sec-idx">01 · alignment</div>
+      <h2>现状对照：我们走到哪，洞察指到哪 <em>骨架对，接缝缺</em></h2>
+      <p>project4test 的选择与洞察核心结论一致，不需要推倒重来；缺的是把结论落到可机读的字段与实验上。</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>已有 / 计划（project4test）</th><th>洞察对应结论</th><th>判断</th><th>缺口 / 动作</th></tr></thead>
+        <tbody>
+          <tr><td><b>三套系统分离，契约 + 桥接层</b>（02 §三）</td><td>交接物必须结构化（3/01 MetaGPT）；先写契约再谈联通</td><td class="ok">✅ 方向对</td><td>report <b>内部</b>仍是自由文本；字段映射表 + 示例歌手手工卡已定义，但未自动化为契约（I-01 / I-08）</td></tr>
+          <tr><td><b>严重度 S1–S4</b>，安全类规则直判（02 §四）</td><td>MAST：规格/设计缺陷换模型无效，要靠架构与验证（1/01）</td><td class="ok">✅ 方向对</td><td>S2 里许多是确定性不变量（lastAction、字数、回算），规则即可判，不必等模型（I-02 / H-08）</td></tr>
+          <tr><td><b>三个版本号</b> agent / rubric / model（02 §五）</td><td>指标漂移要能回答「系统变了、尺子变了、还是模型变了」</td><td class="ok">✅ 方向对</td><td>还需记录推理配置/采样参数，prompt 优化 inference-aware（2/10）</td></tr>
+          <tr><td><b>经验卡六要素 + 失败签名 + 反例 + TTL</b>（02 §六、scaffold 已跑通 demo）</td><td>约束级判定（1/02、1/03）；经验要防腐化、可证伪</td><td class="ok">✅ 方向对</td><td>签名 <code>domain|skill|stage|root_cause_type</code> 已用 handoff_loss 走通样例；缺<b>约束维度</b>；反例应升级「最小对比对」；raw report 过不了 scaffold 校验（I-08）</td></tr>
+          <tr><td><b>7 阶段并行 eval-worker</b>（music-analysis.md，已在线）</td><td>独立验证者要带工具、看过程（3/11）；并行优于串行（3/06）</td><td class="ok">✅ 结构对</td><td>只有 web_knowledge 带工具复核（CRITIC 只落地一处）；无同预算单 agent 基线（I-04）</td></tr>
+          <tr><td><b>P2 三集回测 + 泛化差 ≥0.6 + 至少拒 1 个</b></td><td>改完要证明有效且不误伤；泛化差防过拟合</td><td class="ok">✅ 方向对</td><td>判据偏粗：可加过程信号（2/03/2/04）与最小对比反例；模型分不可单押（2/05）</td></tr>
+          <tr><td><b>P4 只自动改文本层、人抽审</b></td><td>GEPA 反思进化约 1/35 rollout 预算超 GRPO（2/09）；推理时优化黑盒可用（2/10）</td><td class="ok">✅ 边界对</td><td>把自动提补丁升级为可审计的帕累托进化循环 → H-09</td></tr>
+          <tr><td><b>当前形态：纯分析（事后）</b></td><td>在线监督优于事后归因（3/12）；流程要可检查点、可回滚（3/14）</td><td class="warn-txt">⚠ 代差</td><td>新增运行时护栏主线 → H-08</td></tr>
+          <tr><td><b>双域 music / browser</b></td><td>browser 失败分导航类 vs 推理类（1/17）；工具入参错位（1/15）</td><td class="ok">✅ 隔离对</td><td>失败签名区分 nav_fail / reason_fail；动作前确认与危险操作拦截 → H-08</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2 必改项 -->
+  <section id="improve">
+    <div class="sec-head">
+      <div class="sec-idx">02 · must-fix</div>
+      <h2>必须改进的地方：8 项地基修正 <em>I-01 ～ I-08</em></h2>
+      <p>不先做，后面加的高科技会建在歪的口径上。每项：现状问题 → 改法 → 洞察依据 → 验收口径。</p>
+    </div>
+    <div class="improve-grid">
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-01</span><h3>报告规范 v2：证据锚点 + 受控词表 + 可执行字段</h3><span class="tag brand">P0 同步</span></div>
+        <div class="row"><b>现状：</b>样本 <code>a1b2c3d4e5f6a7b8</code> 的 report 只有 <code>conclusion / stage_findings / root_cause / recommendations</code>；02 §三 映射表与 03 手工卡已定义 failed_stage=session_update、root_cause_type=handoff_loss、severity=S2（示例歌手样例已手工走通）。但 report 本身没有 evidence[{trace_id,anchor,quote}]、trigger、patch_target、falsifiable_prediction、versions；失败阶段仍藏在中文 key_diffs 叙述里。直接喂 extract_candidate 会因「缺少证据锚点」拒收。</div>
+        <div class="row"><b>改法：</b>遵循 02 §三「分析 Agent 入口不改造」，先把示例歌手手工规范化固化成可复跑的 report-schema v2 规范化契约，由桥接层 + 归因规范产出（抽不到标 <code>manual_needed</code> 并留拒收原因，中长期随 rubric 版本下沉到 report-synthesis/eval-worker）：词表沿用现有 10 类并补 <code>constraint_combination_fail / factual_error / ambiguous_clarify_fail / search_miss / dangerous_action</code>；确定性规则命中用 <code>deterministic_hits[]{rule_id,expr,pass}</code>，root_cause_type 归最近语义类（lastAction 被改写 = handoff_loss）；evidence 用 scaffold 最低门槛 <code>{trace_id,anchor,quote}</code>，可选加 file/json_path/step_index。</div>
+        <div class="row"><b>验收：</b>真实 report 经桥接层规范化后 extract_candidate 通过率 ≥95%（示例歌手案例应直接通过）；证据锚点可用字段路径程序定位；拒收有原因分布。</div>
+        <div class="foot"><div class="refs"><span class="ref">3/01 MetaGPT</span><span class="ref">1/09★ TRAIL</span><span class="ref">1/11 IF-CRITIC</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-02</span><h3>跨阶段因果归因：独立重推 + 首错阶段</h3><span class="tag brand">P1</span></div>
+        <div class="row"><b>现状：</b>7 个 eval-worker「只判本阶段、禁止跨阶段归因」。若 session_context 解析错 targetNum → plan 选错技能 → worker 推错数量，下游三段都被标 fail，根因却只有一个；照此建台账会把补丁打到无辜下游。</div>
+        <div class="row"><b>改法：</b>每阶段先做「独立重推」（假设上游正确，推应然输出再对比实际；plan 报告已有 independent_derivation 雏形，推广并固定字段）；report-synthesis 建阶段依赖图，标 <code>first_divergent_stage</code>；下游记 <code>cascade</code>，不计入台账 failed_stage 与失败签名。</div>
+        <div class="row"><b>验收：</b>人工抽检 50 条，failed_stage 一致率↑；cascade 误标率有基线；同 cluster 归因漂移率↓。</div>
+        <div class="foot"><div class="refs"><span class="ref">1/04 Who-When</span><span class="ref">1/05</span><span class="ref">3/13</span><span class="ref">3/10</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-03</span><h3>裁判元评测（Judge Meta-Eval）与约束级判据</h3><span class="tag brand">P0–P1</span></div>
+        <div class="row"><b>现状：</b>「抽检 30 条算一致率」只是起点。eval-worker 是 LLM 裁判：PRM 在真实错误步骤上仍脆弱、对表面特征敏感（1/08）；裁判模型本身要被元评（1/10）；web_knowledge 还带大段 web_refs 原文，易被长文带偏。</div>
+        <div class="row"><b>改法：</b>建 golden set（每阶段 30–50 条，含 ~10% 边界/争议；人工双标 + 仲裁）；统计各阶段假通过 / 假失败 / 精确率召回率；任何 rubric / eval prompt / 模型变更都跑 meta-eval 回归；判据做到约束级逐条打勾；加位置/顺序偏差检查；裁判与被测尽量不同家族、temperature 0。</div>
+        <div class="row"><b>验收：</b>7 阶段各有假通过/假失败数字与趋势；golden 一致率作为发布门禁；meta-eval 变更可追溯。</div>
+        <div class="foot"><div class="refs"><span class="ref">1/10</span><span class="ref">1/11</span><span class="ref">1/08</span><span class="ref">2/05</span><span class="ref">3/11</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-04</span><h3>评测编排预算对齐与降本</h3><span class="tag brand">P0 基线</span></div>
+        <div class="row"><b>现状：</b>7 路并行，每路读整个阶段文件（单条 trace：web_knowledge 约 50KB、final 约 37KB、plan 约 35KB，合计 ~215KB），存在重复读取；从未和「单 agent 同预算」比过，也没做上下文裁剪、自适应深度或 token 账本。</div>
+        <div class="row"><b>改法：</b>同批 golden set 上比「7 路并行 vs 单 agent 全上下文 vs 单 agent 分步」在<b>同 token 预算</b>下的一致率 / 成本 / p95；按数据切片喂（不整包）；简单 S3/S4 走轻量评估，S1/S2 与争议样本才走全量 + 多评委；记录每条 tokens_in/out、耗时、缓存命中进台账。</div>
+        <div class="row"><b>验收：</b>给出一致率—成本—延迟三维对照表；单条评测成本与 p95 可报告；同一致率下成本下降。</div>
+        <div class="foot"><div class="refs"><span class="ref">3/16★</span><span class="ref">3/02</span><span class="ref">3/06</span><span class="ref">3/07</span><span class="ref">3/03</span><span class="ref">3/15</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-05</span><h3>输入侧治理：隐含约束 / 冲突澄清 / 前提核查</h3><span class="tag brand">P1–P2</span></div>
+        <div class="row"><b>现状：</b>音乐请求天然组合且常欠规范或冲突（「来点适合跑步的歌」「30 分钟只要 5 首」「某歌手唱的英文歌」）。欠具体时 agent 倾向擅自假设继续执行（1/14）；约束冲突该澄清却硬选一边（1/13）；用户错误前提/暗示会让模型谄媚顺从（1/12）。</div>
+        <div class="row"><b>改法：</b>session_context / plan 加隐含约束推导（场景→BPM/节奏/时长/曲风；情绪→风格标签）并显式写入 plan；定义「该问还是该用默认」策略，rubric 把合理澄清/给替代方案判 pass；final 加前提核查（错误归属/年份礼貌纠正）；建欠规范 / 冲突 / 错误前提三类专项测试集。</div>
+        <div class="row"><b>验收：</b>三类样本通过率与误伤率分开统计；rubric 有明确澄清条款；前提纠错有案例库。</div>
+        <div class="foot"><div class="refs"><span class="ref">1/12</span><span class="ref">1/13</span><span class="ref">1/14</span><span class="ref">2/14</span><span class="ref">1/15</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-06</span><h3>外部判据接入：音乐事实核查</h3><span class="tag brand">P1–P2</span></div>
+        <div class="row"><b>现状：</b>除 web_knowledge 外，其余 6 个阶段没有任何外部工具判据。final 里全是可验证事实（专辑、歌手、URL <code>http://music_album:xxxxx</code>、年份、影视插曲）；card 要保证不虚构；session_update 要保真上一轮状态。没有外部判据时「再想一遍」不涨反跌（2/01）。</div>
+        <div class="row"><b>改法：</b>把 CRITIC 式外部判据接到各阶段：final 核验实体/归属/链接与 <code>recalledSongsLlm</code>、工具返回、曲库元数据一致；card 加字数/格式硬规则 + 不得超出歌单与 query 事实；web_knowledge 保留 web 复核并加缓存/来源记录；统一封装成可复用 Verifier 工具包（H-05 升级为 Agent）。</div>
+        <div class="row"><b>验收：</b>事实错误召回率、误报率；工具调用成本上限；有/无工具对照的提升幅度。</div>
+        <div class="foot"><div class="refs"><span class="ref">2/02 CRITIC</span><span class="ref">2/08</span><span class="ref">3/11</span><span class="ref">2/01</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-07</span><h3>检索决策校准：over-search / under-search</h3><span class="tag brand">P1–P2</span></div>
+        <div class="row"><b>现状：</b>web_knowledge 与 plan / worker 的搜索触发、searchKey 质量只由模型判定，缺「该不该搜、该不该继续搜、搜回来有没有用」的量化口径。HiPRAG 命名两类浪费：over-search（检回冗余）/ under-search（该检不检），且修输入端常比修生成端更划算。</div>
+        <div class="row"><b>改法：</b>从 report + 工具调用日志半自动打两类标签；离线回放不同 searchKey / 搜索开关策略的召回效果；统计零命中条件；把「是否联网 / 是否继续检索」做成独立决策（规则起步，数据够再学策略 → H-06）。</div>
+        <div class="row"><b>验收：</b>按 query 类型分层的 over-search、under-search、平均搜索次数、零命中率。</div>
+        <div class="foot"><div class="refs"><span class="ref">2/07 HiPRAG</span><span class="ref">2/14 ImpRIF</span><span class="ref">1/15</span></div></div>
+      </div>
+
+      <div class="improve">
+        <div class="hd"><span class="num-badge red">I-08</span><h3>经验层工程对齐：report → 经验卡 → 最小对比反例</h3><span class="tag brand">P0–P2</span></div>
+        <div class="row"><b>现状：</b>03 已手工走通示例歌手案例（结构完整的经验卡），但 scaffold 提取器假设 report 已结构化，真实 report 是<b>自由文本结论</b>——把手工样例变成每日 ~100 条全量 report 的自动、受控、可复现管线，还缺一个规范化步骤；反例目前只按「同域/同 skill/同阶段但 pass」找，粒度太粗，证明不了不误伤相似样本。</div>
+        <div class="row"><b>改法：</b>加 LLM Normalizer（读 report + trace 切片 + 02 §三 映射表；受控 JSON + schema 校验，缺失/证据不足标 <code>manual_needed</code> 留拒收原因；以 03 手工卡作回归基准）；反例升级为「最小对比对」（只差一个关键条件的通过样本，embedding 只做近邻候选、人工确认，≥2 条才升格）；签名 v2 增量加约束维（保留现有四段兼容，约束组合类追加 constraint_type，如 <code>music|playlist_edit|plan|constraint_combination_fail|duration</code>）；经验绑定三版本 + 推理配置。</div>
+        <div class="row"><b>验收：</b>真实 100 条 ≥50% 被经验解释；聚类纯度 ≥70%；candidate 拒收有原因分布；反例人工认可率有记录。</div>
+        <div class="foot"><div class="refs"><span class="ref">1/02</span><span class="ref">1/03</span><span class="ref">2/03</span><span class="ref">2/04</span><span class="ref">3/01</span></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3 高科技 -->
+  <section id="tech">
+    <div class="sec-head">
+      <div class="sec-idx">03 · high-tech</div>
+      <h2>可以新增的高科技：3 条线 11 项 <em>H-01 ～ H-11</em></h2>
+      <p>T1 可信评测（过程判据与推理时取优）· T2 知识与取优（事实核查、检索决策、白盒对齐）· T3 运行时与自进化（Supervisor、GEPA、拓扑、内化）。</p>
+    </div>
+
+    <div class="filterbar" id="hFilter" role="group" aria-label="筛选高科技卡片">
+      <button class="fbtn on" data-f="all">全部 11</button>
+      <button class="fbtn" data-f="t1">T1 可信评测 4</button>
+      <button class="fbtn" data-f="t2">T2 知识与取优 3</button>
+      <button class="fbtn" data-f="t3">T3 运行时与自进化 4</button>
+    </div>
+
+    <div class="h-grid" id="hGrid">
+
+      <div class="hcard" data-track="t1">
+        <div class="top"><span class="num-badge blue">H-01</span><span class="tag blue">T1 可信评测</span><span class="tag brand">P0–P1 · 高收益低风险</span></div>
+        <h3>约束账本 Constraint Ledger</h3>
+        <div class="fields">
+          <div><b>是什么：</b>把 query 在解析阶段拆成原子约束清单（数量、总时长、歌手、曲风、场景、语言、freeFlag、格式、排除项、时效），逐条可判定、可组合、可标冲突；整条链与 rubric 围绕账本工作。</div>
+          <div><b>业务落点：</b>session_context 产出账本 → plan 回算技能与硬约束 → final 逐条自检 → eval rubric 逐条打勾；playlist_edit / recommend / card 刚需。</div>
+          <div><b>MVP：</b>先在评测侧做：从 query 抽约束（规则 + 小模型固定 JSON），按 FollowBench 约束类 + ComplexBench 组合难度（并列/条件/嵌套）组 20–50 条模板测试集；约束类型写入签名。成熟后把关键硬约束注入生产 checklist。</div>
+          <div><b>指标 / 风险：</b>约束抽取覆盖率、组合约束通过率；约束过细拖延迟 → 生产只注关键硬约束。</div>
+        </div>
+        <div class="meta"><span class="tag">1/02 · 1/03 · 1/11 · 1/13</span></div>
+      </div>
+
+      <div class="hcard" data-track="t1">
+        <div class="top"><span class="num-badge blue">H-02</span><span class="tag blue">T1 可信评测</span><span class="tag brand">P1–P2</span></div>
+        <h3>过程信号自动标注（Outcome → Step）</h3>
+        <div class="fields">
+          <div><b>是什么：</b>用每日 trace × 7 阶段结果自动导出步级/阶段级过程信号，替代昂贵人工步标。路线 A 参考引导单遍标注（SPARE，立即可用）；路线 B Monte-Carlo 归因（Free-Process-Rewards，需可重跑采样）。</div>
+          <div><b>业务落点：</b>P2 补丁回测的更细奖励；H-03 候选打分器；积累后训小号过程奖励/critic；支持「哪步开始偏」评估。</div>
+          <div><b>MVP：</b>用 report + quick_check + 版本构建阶段级标签表；对可重放环节（plan 选技能、card、final 固定上下文重生成）小规模 MC 标过程分；人工抽检校准。</div>
+          <div><b>指标 / 风险：</b>步级标签覆盖率、与人工一致率、下游 critic AUC；报告是 LLM 二次产物有噪声 → 先被 I-03 校准。</div>
+        </div>
+        <div class="meta"><span class="tag">2/03 · 2/04 · 1/06 · 1/07</span></div>
+      </div>
+
+      <div class="hcard" data-track="t1">
+        <div class="top"><span class="num-badge blue">H-03</span><span class="tag blue">T1 可信评测</span><span class="tag brand">P2 · 先离线/影子</span></div>
+        <h3>推理时多候选择优 + 冗长补偿检测</h3>
+        <div class="fields">
+          <div><b>是什么：</b>对可并行生成环节做 N-best 候选（不同提示/温度/约束权重），用规则 + 约束账本 + 过程信号最优聚合；同时检测冗长补偿（模型不可靠时输出更多填充、事实性不升）作为拒收/降权信号。</div>
+          <div><b>业务落点：</b>card 标题/描述、final 重试/低置信轮、澄清话术、歌单标题简介——低风险、离线先跑；card 仅 20–30 字最适合 N-best。</div>
+          <div><b>MVP：</b>离线从现有 trace 构候选池，比较自洽投票 / 规则 / 约束 critic / PRM 信号及最优聚合；线上只对 S3/S4 或重试流量开启；final 加信息密度 / 新事实增量特征。</div>
+          <div><b>指标 / 风险：</b>候选胜率、p95 延迟、token 成本；在线 N-best 延迟爆炸 → 低风险环节优先。</div>
+        </div>
+        <div class="meta"><span class="tag">2/05 · 2/06 · 1/16★ · 2/10</span></div>
+      </div>
+
+      <div class="hcard" data-track="t1">
+        <div class="top"><span class="num-badge blue">H-04</span><span class="tag blue">T1 可信评测</span><span class="tag brand">P3</span></div>
+        <h3>评估器蒸馏与自适应评测深度</h3>
+        <div class="fields">
+          <div><b>是什么：</b>把「每次全量 7 路多评委」变成按风险分层：高严重度/争议走全量 + 多视角；低风险走轻量评估或蒸馏后的单评估器（用全量 7 路输出训练小模型/小 prompt 代理）。</div>
+          <div><b>业务落点：</b>日均 ~100 badcase 的评测成本与延迟；为 1k–10k 访问量级做准备；预算集中到 S1/S2 与争议样本。</div>
+          <div><b>MVP：</b>用 I-04 对照结果决定降级范围；收集「7 路一致且正确」样本作蒸馏数据；先做「单评估器 + 不确定时升级到全量」路由器；监控一致率漂移。</div>
+          <div><b>指标 / 风险：</b>成本/条、延迟、与全量一致率、升级触发率；蒸馏固化裁判偏差 → golden set 定期复核 + 随机抽检全量。</div>
+        </div>
+        <div class="meta"><span class="tag">3/15 · 3/16★ · 3/06 · 3/07 · 3/03</span></div>
+      </div>
+
+      <div class="hcard" data-track="t2">
+        <div class="top"><span class="num-badge purple">H-05</span><span class="tag purple">T2 知识与取优</span><span class="tag brand">P1–P2</span></div>
+        <h3>音乐事实核查 Agent（带工具的 Verifier）</h3>
+        <div class="fields">
+          <div><b>是什么：</b>I-06 的 Agent 化升级：独立、带工具、看得见中间轨迹的音乐域 Verifier，调用曲库/元数据/歌词/榜单 + web-search 复核 final / card / session_update 的实体、归属、年份、链接、时长与用户前提，输出带来源的判定与证据锚点。</div>
+          <div><b>业务落点：</b>final 事实与链接；card 是否虚构/越界；session_update 状态保真（规则优先）；web_knowledge 复核复用；browser 域信息类回答。</div>
+          <div><b>MVP：</b>把可机读接口/离线快照包成工具（无接口先用离线快照）；做成 eval-worker 可调工具 + 独立 verifier（不同家族、temperature 0）；golden set 校准误报/漏报；结果缓存降本。</div>
+          <div><b>指标 / 风险：</b>事实错误召回率、误报率、成本；工具错误成为新噪声 → 工具输出版本化，工具不可用不当失败分。</div>
+        </div>
+        <div class="meta"><span class="tag">2/08 · 2/02 · 3/11 · 1/12</span></div>
+      </div>
+
+      <div class="hcard" data-track="t2">
+        <div class="top"><span class="num-badge purple">H-06</span><span class="tag purple">T2 知识与取优</span><span class="tag brand">P2</span></div>
+        <h3>检索预算与 searchKey 决策器</h3>
+        <div class="fields">
+          <div><b>是什么：</b>把「要不要搜、搜什么、搜几次、何时停」做成可评估决策层：按意图/实体/时效触发检索；优化 searchKey 隐式补全；识别 over-search / under-search；与 web_recheck 打通为「判需求 → 检索 → 复核 → 缓存」。</div>
+          <div><b>业务落点：</b>plan 外部参考触发、worker 检索参数、session_context 的 searchKey、web_knowledge 零命中归因。</div>
+          <div><b>MVP：</b>离线回放现有 trace 的 searchKey 与召回；建「必须搜 / 不必搜 / 搜了没用」小标注集；规则 + 轻量分类器触发决策；searchKey 变体离线 A/B（零命中↓、有效召回↑、调用数↓）。</div>
+          <div><b>指标 / 风险：</b>搜索次数、零命中率、有效召回率、over/under 比例；过度压搜索伤召回 → 双指标同看。</div>
+        </div>
+        <div class="meta"><span class="tag">2/07 · 2/14 · 1/15</span></div>
+      </div>
+
+      <div class="hcard" data-track="t2">
+        <div class="top"><span class="num-badge purple">H-07</span><span class="tag purple">T2 知识与取优</span><span class="tag warn">条件触发 · 有模型权重才做</span></div>
+        <h3>白盒对齐增强：RAIN-Merging / Activation Steering</h3>
+        <div class="fields">
+          <div><b>是什么：</b>权重可控时的两条「免 RL/SFT」增强：免梯度模型合并把指令跟随/格式能力融进推理模型（RAIN-Merging，直击 LRM 格式与显式约束不跟随）；激活空间引导 + 动态拒绝采样增强约束跟随（Activation Steering，注意 oversteering 伤正确率）。</div>
+          <div><b>业务落点：</b>final 的 JSON/Markdown 与显式约束、plan 严格 JSON、card 字数/格式硬约束、推理模型约束遵守。</div>
+          <div><b>MVP / 前提：</b>只在能拿权重且有模型团队评审时做离线 benchmark；黑盒 API 场景<b>跳过本项</b>，走 H-01 + H-08。</div>
+          <div><b>指标 / 风险：</b>格式违规率、约束跟随通过率、过度纠正正确率下降；周期长，不阻塞 P0–P2。</div>
+        </div>
+        <div class="meta"><span class="tag">2/12 · 2/11</span></div>
+      </div>
+
+      <div class="hcard" data-track="t3">
+        <div class="top"><span class="num-badge">H-08</span><span class="tag brand">T3 运行时与自进化</span><span class="tag brand">P1 影子 → P3 灰度</span></div>
+        <h3>运行时轻量 Supervisor + 回滚控制原语</h3>
+        <div class="fields">
+          <div><b>是什么：</b>从「纯事后分析」补上「运行时拦截」：关键节点前用低成本规则/小模型检查，异常即拦下、纠正或回退；流程要有可检查点、可回滚原语。</div>
+          <div><b>业务落点：</b>plan 后硬约束回算与技能互斥校验（可回滚重规划）；worker 推送工具（内部工具名已脱敏）执行前数量/来源/去重/ID 存在检查；<b>session_update 的 lastAction 不变式一行 diff 规则可抓</b>；final 前约束账本逐条检查 + 格式/危险承诺；browser 动作前状态确认、危险操作规则判 S1。</div>
+          <div><b>MVP：</b>先影子跑 2 周：只记录本可拦截什么，不改线上；统计可预防 badcase 率、误拦率、延迟增量；再 S1→S2 灰度 enforce。复用现有 quick_check / check.py 通道，新建版本化业务不变式规则库；规则优先，语义判断才上小模型。</div>
+          <div><b>指标 / 风险：</b>影子可预防率、误拦率、延迟、回退率；误拦正常请求 → 影子 + 灰度 + 白名单回滚。</div>
+        </div>
+        <div class="meta"><span class="tag">3/12 · 3/14 · 1/17 · 2/01</span></div>
+      </div>
+
+      <div class="hcard" data-track="t3">
+        <div class="top"><span class="num-badge">H-09</span><span class="tag brand">T3 运行时与自进化</span><span class="tag brand">P2–P4 · 高收益中风险</span></div>
+        <h3>GEPA 反射式进化引擎（Pareto 候选）</h3>
+        <div class="fields">
+          <div><b>是什么：</b>把 P4「自动生成候选补丁」从一次性 LLM 重写升级为可审计进化循环：失败轨迹 + 经验卡 + 当前 prompt/skill + rubric → 自然语言反思生成多个候选 → target / regression / counterexample 三套回测 + 泛化差闸门 → Pareto 保留互补解 → 人工抽审 → 上线验证预测。</div>
+          <div><b>业务落点：</b>P2 补丁工作台生成引擎、P4 文本层自动补丁；如 <code>references/plan.md</code> 约束校验、<code>references/session-update.md</code> 维护规则 5、skill 经验注入文本。prompt 优化要 inference-aware（生产温度/采样/Best-of-N 进评估配置）；rubric/eval prompt 进化额外过 meta-eval。</div>
+          <div><b>MVP：</b>1 个高频 cluster（如 playlist_edit 时长约束）离线回放：生成 3–5 个候选 diff → 三集 + 反例集打分 → Pareto 榜单与推理记录；人只看排名前列。</div>
+          <div><b>指标 / 风险：</b>采纳率、holdout 提升、泛化差中位数、被拒率；过拟合 → holdout 不可见 + 时间切分 + 初期 100% 人审。</div>
+        </div>
+        <div class="meta"><span class="tag">2/09 · 2/10 · 2/13 · 3/08</span></div>
+      </div>
+
+      <div class="hcard" data-track="t3">
+        <div class="top"><span class="num-badge">H-10</span><span class="tag brand">T3 运行时与自进化</span><span class="tag">P3+ · 回测成熟后</span></div>
+        <h3>流程拓扑可搜索化（AFlow / GPTSwarm 式）</h3>
+        <div class="fields">
+          <div><b>是什么：</b>把产品流程本身当可搜索对象：card 与 final 能否并行、单轮 query 能否跳过/合并 session_context、web_knowledge 何时预取、多 skill 组合是否冗余、哪些 worker 调用可并/可剪。</div>
+          <div><b>业务落点：</b>music 7 段时延与 token 预算；browser 多步动作编排；多 skill 组合冗余调用。</div>
+          <div><b>MVP：</b>P2 回测平台成熟后，用离线 trace 回放 + 模拟器探索 2–3 个明确候选结构（不是全空间搜索），影子验证再灰度。</div>
+          <div><b>指标 / 风险：</b>端到端 p95、成功率、单条成本；改产品链路需业务研发协同与灰度回滚。</div>
+        </div>
+        <div class="meta"><span class="tag">2/13 · 3/05 · 3/08 · 3/09 · 3/10</span></div>
+      </div>
+
+      <div class="hcard" data-track="t3">
+        <div class="top"><span class="num-badge">H-11</span><span class="tag brand">T3 运行时与自进化</span><span class="tag">P4+ · 长期成本优化</span></div>
+        <h3>多 agent 行为内化（Debate → 单模型）</h3>
+        <div class="fields">
+          <div><b>是什么：</b>当 H-08 Supervisor 或 H-04 多评委验证有效但延迟/成本高时，用两阶段微调把复核/辩论行为蒸进单模型，或把 7 路评估蒸成单评估器。是验证有效后的成本优化，不是起点。</div>
+          <div><b>业务落点：</b>线上实时护栏小模型化；评测侧 7 路 → 单评估器；browser 多步验证内化。</div>
+          <div><b>MVP / 前提：</b>先有足量高质量轨迹与已验证有效的多 agent 方案，再谈微调资源；与 H-04 数据共用。</div>
+          <div><b>指标 / 风险：</b>与原多 agent 一致率、延迟、成本；微调周期长、依赖数据质量，放 P4+。</div>
+        </div>
+        <div class="meta"><span class="tag">3/15 · 3/16★</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 4 业务映射 -->
+  <section id="stages">
+    <div class="sec-head">
+      <div class="sec-idx">04 · business map</div>
+      <h2>逐段映射：7 个环节 + browser + 2 个 Agent <em>点标签切换</em></h2>
+      <p>把上面的必改项与高科技落到具体业务环节；每个环节指出典型错误、先改什么、加什么高科技、对应哪几篇洞察。</p>
+    </div>
+    <div class="stage-tabs" id="stageTabs" role="tablist" aria-label="业务环节"></div>
+    <div class="stage-panel" id="stagePanel" role="tabpanel"></div>
+
+    <h3 style="font-size:16px;margin:26px 0 10px;font-weight:650;">一张走查：样例 trace <code>a1b2c3d4e5f6a7b8</code> 在旧/新框架下的差别</h3>
+    <div class="ba">
+      <div>
+        <h4><span class="tag red">现状</span> 自由文本 report</h4>
+        <pre>{
+  "traceid": "a1b2c3d4e5f6a7b8",
+  "business": "music",
+  "report": {
+    "conclusion": "fail",
+    "stage_findings": {
+      "session_update": {
+        "conclusion": "fail",
+        "details": {
+          "key_diffs": "lastAction 被更新：由上一轮…改写为本轮…违反规则5…",
+          "error_reason": "lastAction 违反了「仅作参考、禁止更新」…"
+        }
+      }, ...
+    },
+    "root_cause": "会话状态维护（session_update）执行错误：…",
+    "recommendations": ["session_update 维护 lastAction 时应严格只读参考…"]
+  }
+}</pre>
+        <ul>
+          <li>raw report 无 <code>evidence</code> 锚点 / <code>trigger</code> / 补丁目标文件；02 映射表里的 failed_stage / root_cause_type 仍靠人工规范化</li>
+          <li>直接喂 <code>scaffold/evolution/extract.py</code> 会先因「缺少证据锚点」拒收</li>
+          <li>该失败本质是 JSON 字段 diff，却仍由 LLM 判定</li>
+        </ul>
+      </div>
+      <div>
+        <h4><span class="tag brand">新框架</span> 可机读经验卡来源</h4>
+        <pre>{
+  "trace_id": "a1b2c3d4e5f6a7b8",
+  "domain": "music",
+  "skill": "recommend",
+  "failed_stage": "session_update",
+  "stage_verdict": { "session_context": "pass", ...,
+                     "session_update": "own_error", ... },
+  "root_cause_type": "handoff_loss",
+  "constraint_type": "session_state_preserve",
+  "severity": "S2",
+  "evidence": [{
+    "trace_id": "a1b2c3d4e5f6a7b8",
+    "anchor": "session_update.lastAction",
+    "quote": "lastAction 被改写为本轮摘要，违反「禁止更新、必须完整保留」"
+  }],
+  "trigger": { "query_type": "多轮续推",
+               "condition": "上一轮存在 lastAction",
+               "exclude": ["首轮无历史状态"] },
+  "repair_hints": [{ "stage": "session_update",
+    "target": { "type": "prompt",
+      "file": "references/session-update.md", "section": "维护规则 5" },
+    "action": "加『lastAction 原样拷贝』示例 + 配套确定性 diff 校验" }],
+  "falsifiable_prediction": "多轮样本 lastAction_preserved → 100%，其余字段不降",
+  "deterministic_hits": [{ "rule_id": "SU-001",
+    "expr": "parsed.lastAction == prev.lastAction", "pass": false }],
+  "versions": { "agent": "…", "rubric": "…", "model": "…" }
+}</pre>
+        <p style="margin:8px 0 0;font-size:12.3px;color:var(--muted);line-height:1.6;">root_cause_type 落 <code>handoff_loss</code>（现有词表第 9 类，与 02 §三 映射表、03 手工卡同口径）；<code>constraint_type</code> 是签名 v2 增量维度；SU-001 是业务不变式规则编号（H-08）。</p>
+      </div>
+    </div>
+    <div class="callout"><b>这条样本给的最大启示：</b>它根本不需要 LLM 判——<code>SU-001</code> 一行 JSON diff 就能 0 成本、0 延迟命中并给出锚点；但当前 <code>quick_check</code> 只做通用快检（该样本 quick_check 全为 hit=false），业务不变式规则库是空白。这正是 I-01 / I-02 与 H-08 的交汇点：<b>先把确定性规则接到 quick_check 旁路，再让 LLM 只裁决语义类问题。</b></div>
+  </section>
+
+  <!-- 5 路线图 -->
+  <section id="roadmap">
+    <div class="sec-head">
+      <div class="sec-idx">05 · roadmap</div>
+      <h2>与 P0–P4 合并的路线图 <em>不另起炉灶</em></h2>
+      <p>所有新增项都挂到现有五阶段上：P0 同步补字段与基线，P1 补归因与工具，P2 上核查/回放/GEPA 原型，P3 影子转灰度，P4+ 做自动化与条件项。</p>
+    </div>
+    <div class="road">
+      <div class="road-item">
+        <div class="road-when">第 1–2 周<br>P0 同期</div>
+        <div class="road-body">
+          <h4>补契约、建基线、规则先影子</h4>
+          <p><b>I：</b>报告规范 v2（I-01）；normalizer v0 跑 10 条真实 report（I-08）；golden set v0 每阶段 30 条（I-03）；评测成本/延迟基线（I-04）。<br><b>H：</b>业务不变式规则库 v0 只影子不拦截（H-08）；约束账本 v0 用 20 条脱敏 query 试拆（H-01）。</p>
+          <div class="road-tags"><span class="tag brand">真实 report 进台账完整率 &gt;95%</span><span class="tag brand">影子命中/误拦统计上线</span><span class="tag">单条 token 基线</span></div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-when">第 3–6 周<br>P1</div>
+        <div class="road-body">
+          <h4>归因做准、工具接入、过程信号起步</h4>
+          <p><b>I：</b>独立重推 + 首错阶段（I-02）；meta-eval 常态化（I-03）；外部判据接 final/card（I-06）；搜索标注起步（I-07）。<br><b>H：</b>约束账本进 rubric 与签名（H-01）；过程信号标注 v0（H-02）；事实核查工具包 MVP（H-05）。</p>
+          <div class="road-tags"><span class="tag brand">历史 100 条 ≥50% 被经验解释</span><span class="tag brand">聚类纯度 ≥70%</span><span class="tag">first-stage 一致率↑</span><span class="tag">假通过率有数字</span></div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-when">第 7–10 周<br>P2</div>
+        <div class="road-body">
+          <h4>GEPA 原型、核查 Agent 化、检索回放、三类输入测试集</h4>
+          <p><b>I：</b>输入侧三类测试集（I-05）；最小对比反例 + 约束维签名（I-08）；全阶段外部判据（I-06）。<br><b>H：</b>事实核查 Agent 化（H-05）；检索决策回放（H-06）；GEPA 离线生成 5 个候选补丁（H-09）；离线 N-best 实验（H-03）。</p>
+          <div class="road-tags"><span class="tag brand">5 个补丁有泛化差，至少 1 个被拒</span><span class="tag">GEPA 候选可复现可审计</span><span class="tag">over/under 比例可量化</span></div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-when">第 11–16 周<br>P3</div>
+        <div class="road-body">
+          <h4>影子转灰度、meta-eval 进门禁、评测分层</h4>
+          <p><b>I：</b>门禁接 meta-eval 硬门槛；预测兑现回写 verified / need_review。<br><b>H：</b>Supervisor 影子 → S1/S2 灰度 enforce（H-08）；自适应评测深度（H-04）；离线结构回放实验（H-10）。</p>
+          <div class="road-tags"><span class="tag brand">1 次完整闭环 + 1 次回滚演练</span><span class="tag brand">可预防 badcase 率/误拦率达标</span><span class="tag">评测成本下降 x%</span></div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-when">3 个月后<br>P4+</div>
+        <div class="road-body">
+          <h4>自动化与条件项：GEPA 全自动、决策器、白盒、内化、拓扑</h4>
+          <p><b>H：</b>GEPA 全自动文本层 Pareto 候选 + 人工抽审（H-09）；检索决策器上线（H-06）；条件满足才做白盒对齐（H-07）；行为内化（H-11）；拓扑灰度（H-10）。<br><b>I：</b>经验治理 TTL / 降权 / 冲突仲裁按计划跑。</p>
+          <div class="road-tags"><span class="tag brand">采纳率稳定</span><span class="tag brand">回退率不升</span><span class="tag">经验库不膨胀</span><span class="tag">高阶项单独立项 + 影子验证</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 记分卡 -->
+  <section id="scorecard">
+    <div class="sec-head">
+      <div class="sec-idx">06 · scorecard</div>
+      <h2>优先级矩阵 & 新增记分卡 <em>先做 / 排期 / 条件触发 / 先不做</em></h2>
+      <p>收益 × 成本风险四象限；记分卡建议进台账周报，让新能力也受同一套门禁约束。</p>
+    </div>
+
+    <div class="matrix">
+      <div class="quad q1">
+        <h4>🟢 高收益 · 低风险 · 现在做</h4>
+        <p>与 P0/P1 并行，不需要新预算审批级别。</p>
+        <div class="chips"><span class="chip">I-01</span><span class="chip">I-02</span><span class="chip">I-03</span><span class="chip">I-08</span><span class="chip">H-01</span><span class="chip">H-05 工具先行</span><span class="chip">H-08 影子规则</span></div>
+      </div>
+      <div class="quad q2">
+        <h4>🔵 高收益 · 中风险 · 排期做</h4>
+        <p>P2 起排期；先离线/影子，再灰度。</p>
+        <div class="chips"><span class="chip">H-09</span><span class="chip">H-06</span><span class="chip">H-04</span><span class="chip">H-02</span><span class="chip">H-03</span></div>
+      </div>
+      <div class="quad q3">
+        <h4>🟣 条件触发 · 长期</h4>
+        <p>不阻塞主线；每季度复评一次。</p>
+        <div class="chips"><span class="chip">H-07 有模型权重才做</span><span class="chip">H-10 回测成熟后</span><span class="chip">H-11 验证有效后降本</span></div>
+      </div>
+      <div class="quad q4">
+        <h4>🔴 先不做（写进门禁禁止项）</h4>
+        <p>违反以下任一条，方案直接打回。</p>
+        <div class="chips"><span class="chip">无外部判据的反思轮</span><span class="chip">无 meta-eval 自动改 rubric</span><span class="chip">未对齐预算扩多 agent</span><span class="chip">S1 交模型判</span></div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px;margin:22px 0 10px;font-weight:650;">新增记分卡</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>层</th><th>指标</th><th>口径</th><th>方向</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="4"><b>评测可信度</b></td><td>report schema 通过率</td><td>可被 extract_candidate 接收比例</td><td>↑ &gt;95%</td></tr>
+          <tr><td>首错阶段一致率</td><td>与人工双标一致 / 抽检数</td><td>↑</td></tr>
+          <tr><td>假通过率 / 假失败率</td><td>golden set 上分阶段统计</td><td>↓</td></tr>
+          <tr><td>cascade 误标率</td><td>人工认定非首错但被标 own_error</td><td>↓</td></tr>
+          <tr><td rowspan="2"><b>经验层</b></td><td>解释覆盖率 / 聚类纯度</td><td>02 §六 / 03 P1 口径</td><td>≥50% / ≥70%</td></tr>
+          <tr><td>反例充足率</td><td>有 ≥2 条最小对比反例的 active 卡占比</td><td>↑</td></tr>
+          <tr><td rowspan="2"><b>补丁层</b></td><td>泛化差中位数 / holdout 提升</td><td>03 P2 口径</td><td>≥0.6 / ↑</td></tr>
+          <tr><td>采纳率 / 回退率</td><td>P4 口径</td><td>↑ / &lt;5%</td></tr>
+          <tr><td rowspan="3"><b>业务层</b></td><td>约束跟随通过率</td><td>约束账本逐条打勾</td><td>↑</td></tr>
+          <tr><td>事实错误召回率 / 误报率</td><td>事实核查 Agent 校准集</td><td>↑ / ↓</td></tr>
+          <tr><td>over-search / under-search 比例</td><td>搜索标注集</td><td>↓ / ↓</td></tr>
+          <tr><td rowspan="2"><b>护栏层</b></td><td>shadow 可预防 badcase 率</td><td>影子规则本可拦截的占比</td><td>↑（决定是否 enforce）</td></tr>
+          <tr><td>误拦率 / 延迟增量</td><td>灰度期间</td><td>↓ / 受控</td></tr>
+          <tr><td><b>成本</b></td><td>单条评测 token、p95 延迟</td><td>按版本 / 模型分层</td><td>↓</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dont" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <div class="d" style="background:var(--danger-soft);color:var(--danger);"><b>高危信号 · 触发即停/回滚</b>裁判与人工一致率单周降 &gt;5pp 或某阶段假通过率异常升高 → 暂停自动补丁，复跑 meta-eval。</div>
+      <div class="d" style="background:var(--danger-soft);color:var(--danger);"><b>高危信号 · 触发即停/回滚</b>灰度误拦率超阈值或投诉/重试上升 → 立即回退规则/版本；经验库月增 &gt;20% 且覆盖率不升 → 停升格。</div>
+    </div>
+  </section>
+
+  <!-- 7 边界 -->
+  <section id="rules">
+    <div class="sec-head">
+      <div class="sec-idx">07 · boundaries</div>
+      <h2>风险、边界与「不要做」<em>先立规矩再加高科技</em></h2>
+      <p>这些边界直接来自洞察的否定性结论与 project4test 既有三条原则。</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><span class="tag red">2/01</span><b>没有外部判据，不加反思/自检轮次。</b>无论生产链还是评估链；要反思就接工具、规则或曲库。</div>
+      <div class="rule"><span class="tag red">3/16★</span><b>先做预算对齐的单 agent 基线，再扩多 agent。</b>评测侧同 token 对照；产品侧拆 subagent 同理。</div>
+      <div class="rule"><span class="tag red">1/08 · 1/10 · 2/05</span><b>裁判也是被测对象。</b>要 golden set、双家族、位置/顺序偏差检查；多信号聚合，不单押模型分。</div>
+      <div class="rule"><span class="tag red">1/01</span><b>S1 永远规则判。</b>安全/资损/隐私不交给模型；架构/规格缺陷别指望换模型解决。</div>
+      <div class="rule"><span class="tag red">02 §六</span><b>embedding 不做主键。</b>签名固定字段 + 约束维度 + 可审计；embedding 只做辅助召回与反例近邻候选。</div>
+      <div class="rule"><span class="tag red">P4 边界</span><b>自动只动文本层。</b>workflow / 代码只出 PR，人抽审；rubric / eval prompt 自动进化额外过 meta-eval 闸门。</div>
+      <div class="rule"><span class="tag red">引用纪律</span><b>★ 论文不当顶会引用。</b>1/09★、1/16★、3/16★ 未核到 CCF-A 录用，内部方案与工程落地可用，对外材料不写成顶会。</div>
+      <div class="rule"><span class="tag red">延迟 / 隐私</span><b>先影子再灰度，规则优先。</b>事实核查、N-best、Supervisor 不无限加主链路；脱敏与隐私边界不变，真实数据只在公司电脑。</div>
+      <div class="rule"><span class="tag red">H-07</span><b>白盒项是条件触发。</b>拿不到模型权重就跳过，不是必做项；别为追新论文拖进长周期模型训练。</div>
+      <div class="rule"><span class="tag red">03</span><b>三条原则不破。</b>评测口径先可信再自动化；没有反例集的补丁不许上线；只测不改等于没做，只改不验等于赌博。</div>
+    </div>
+  </section>
+
+  <!-- 8 checklist -->
+  <section id="checklist">
+    <div class="sec-head">
+      <div class="sec-idx">08 · next week</div>
+      <h2>本周可启动的 6 件事 <em>带走就能干</em></h2>
+      <p>全部只依赖现有 scaffold + 真实脱敏数据，不需要新预算或模型训练资源。</p>
+    </div>
+    <div class="check">
+      <div class="check-item"><span class="box"></span><div><b>把示例歌手手工样例固化成 report-schema v2 规范化契约：</b>字段表 + JSON Schema + 受控根因词表（沿用现有 10 类，补 constraint_combination_fail / factual_error / ambiguous_clarify_fail / search_miss / dangerous_action）；按 02 §三「分析 Agent 入口不改造」，先由桥接层/归因规范产出，中长期随 rubric 版本下沉到 report-synthesis（I-01）。</div></div>
+      <div class="check-item"><span class="box"></span><div><b>给 scaffold 加 LLM Normalizer 并接 10 条真实脱敏 report 跑一遍：</b>记录提取成功率、拒收原因分布（I-08）。</div></div>
+      <div class="check-item"><span class="box"></span><div><b>建 golden set v0（每阶段 30 条，含 ~10% 边界）：</b>先量 7 个 eval-worker 的假通过 / 假失败 / 一致率基线（I-03）。</div></div>
+      <div class="check-item"><span class="box"></span><div><b>写业务不变式规则库 v0（约 10 条）挂 quick_check 旁路影子跑：</b>session_update.lastAction 不变、card 字数、targetNum/push 数一致、免费标记、时长回算、URL/ID 存在性（I-02 / H-08）。</div></div>
+      <div class="check-item"><span class="box"></span><div><b>约束账本 v0：</b>用 20 条脱敏 query 手工/半自动拆原子约束，标出组合与冲突；算约束覆盖率基线（H-01）。</div></div>
+      <div class="check-item"><span class="box"></span><div><b>两个实验设计：</b>① 同 token 预算「7 路并行 vs 单 agent」对照（I-04）；② GEPA 引擎 PoC 选 1 个历史高频 cluster 做 3 个候选 diff 的离线回测（H-09）。</div></div>
+    </div>
+  </section>
+
+  <!-- 附录 -->
+  <section id="appendix">
+    <details>
+      <summary>附录 · 47 篇洞察论文全索引（点开查看）</summary>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>模型 / 方法名</th><th>年份 · 会议</th><th>用在哪</th></tr></thead>
+          <tbody>
+            <tr><td>1/01</td><td>MAST</td><td>2025 · NeurIPS D&amp;B Spotlight</td><td>失败三族；架构/规格缺陷换模型无效；S1 规则兜底</td></tr>
+            <tr><td>1/02</td><td>FollowBench</td><td>2024 · ACL</td><td>约束级可判定需求；约束账本</td></tr>
+            <tr><td>1/03</td><td>ComplexBench</td><td>2024 · NeurIPS D&amp;B</td><td>多约束组合坍塌；组合难度测试集</td></tr>
+            <tr><td>1/04</td><td>Who-When</td><td>2025 · ICML Spotlight</td><td>失败归因；agent 级 vs step 级上限；首错阶段</td></tr>
+            <tr><td>1/05</td><td>Seeing-the-Whole-Elephant</td><td>2026 · ACL</td><td>责任 agent + 决定性步骤联合标注</td></tr>
+            <tr><td>1/06</td><td>MAS-ProVe</td><td>2026 · ICML</td><td>过程校验生效条件；H-02</td></tr>
+            <tr><td>1/07</td><td>Stepwise-Confidence</td><td>2026 · ICML</td><td>黑箱步级置信；过程信号</td></tr>
+            <tr><td>1/08</td><td>PRMBench</td><td>2025 · ACL</td><td>PRM 判不准；裁判元评测必要性</td></tr>
+            <tr><td>1/09 ★</td><td>TRAIL</td><td>2025 · arXiv（未核到 A 类）</td><td>轨迹错误定位 + 类型；工具错误 vs 幻觉；证据锚点</td></tr>
+            <tr><td>1/10</td><td>IF-RewardBench</td><td>2026 · ACL</td><td>裁判模型元评测；I-03</td></tr>
+            <tr><td>1/11</td><td>IF-CRITIC</td><td>2026 · ACL</td><td>约束级细粒度 critic；I-01 / H-01 / I-03</td></tr>
+            <tr><td>1/12</td><td>Sycophancy</td><td>2024 · ICLR</td><td>用户错误前提/暗示带偏；前提核查；I-05 / H-05</td></tr>
+            <tr><td>1/13</td><td>ConInstruct</td><td>2026 · AAAI</td><td>约束冲突应澄清；I-05 / H-01</td></tr>
+            <tr><td>1/14</td><td>Ambig-SWE</td><td>2026 · ICLR</td><td>欠规范时该问再干；I-05</td></tr>
+            <tr><td>1/15</td><td>Tool-Use-in-the-Wild</td><td>2026 · ICLR</td><td>工具入参与意图错位；worker 段；I-05 / H-06</td></tr>
+            <tr><td>1/16 ★</td><td>Verbosity-not-Veracity</td><td>2025 · arXiv（未录用）</td><td>冗长补偿信号；H-03</td></tr>
+            <tr><td>1/17</td><td>WebArena</td><td>2024 · ICLR</td><td>browser 导航类 vs 推理类失败；H-08</td></tr>
+            <tr><td>2/01</td><td>Self-Correct-Limit</td><td>2024 · ICLR</td><td>无外部判据自纠不涨反跌；I-06 / 不要做</td></tr>
+            <tr><td>2/02</td><td>CRITIC</td><td>2024 · ICLR</td><td>工具交互式批评；I-06 / H-05</td></tr>
+            <tr><td>2/03</td><td>Free-Process-Rewards</td><td>2025 · ICML</td><td>免步标 MC 归因过程奖励；H-02</td></tr>
+            <tr><td>2/04</td><td>SPARE</td><td>2026 · AAAI Oral</td><td>单遍参考引导自动步级标注；H-02</td></tr>
+            <tr><td>2/05</td><td>Optimal-Aggregation</td><td>2026 · ICLR</td><td>LLM/PRM 信号最优聚合；不单押模型分</td></tr>
+            <tr><td>2/06</td><td>W2S-AlignTree</td><td>2026 · AAAI Oral</td><td>推理时树式搜索 + 弱监督择优；H-03</td></tr>
+            <tr><td>2/07</td><td>HiPRAG</td><td>2026 · ICLR</td><td>over / under-search；I-07 / H-06</td></tr>
+            <tr><td>2/08</td><td>Process-Reward-Agents</td><td>2026 · ICML</td><td>会检索的 PRM 判知识密集步级；I-06 / H-05</td></tr>
+            <tr><td>2/09</td><td>GEPA</td><td>2026 · ICLR Oral</td><td>反思式 prompt 进化 + Pareto；H-09</td></tr>
+            <tr><td>2/10</td><td>Inference-Aware Prompt Opt</td><td>2026 · AAAI</td><td>prompt 优化考虑真实推理配置；I-03 / H-03 / H-09</td></tr>
+            <tr><td>2/11</td><td>Activation-Steering</td><td>2026 · ICLR</td><td>激活引导 + 动态拒绝采样；H-07（条件）</td></tr>
+            <tr><td>2/12</td><td>RAIN-Merging</td><td>2026 · ICLR Oral</td><td>免梯度模型合并修指令/格式跟随；H-07（条件）</td></tr>
+            <tr><td>2/13</td><td>AFlow</td><td>2025 · ICLR Oral</td><td>MCTS 搜工作流；H-09 / H-10</td></tr>
+            <tr><td>2/14</td><td>ImpRIF</td><td>2026 · ACL</td><td>隐式推理读懂隐含约束；I-05 / H-06</td></tr>
+            <tr><td>3/01</td><td>MetaGPT</td><td>2024 · ICLR Oral</td><td>结构化交接物；I-01 / I-08</td></tr>
+            <tr><td>3/02</td><td>Chain-of-Agents</td><td>2024 · NeurIPS</td><td>按数据切片而非按角色；I-04</td></tr>
+            <tr><td>3/03</td><td>Mixture-of-Agents</td><td>2025 · ICLR Spotlight</td><td>分层聚合适合高争议样本；I-04 / H-04</td></tr>
+            <tr><td>3/04</td><td>S-DAG</td><td>2026 · AAAI</td><td>按主题/实体建 DAG（多实体核查可借鉴）</td></tr>
+            <tr><td>3/05</td><td>GPTSwarm</td><td>2024 · ICML</td><td>拓扑即参数；H-10</td></tr>
+            <tr><td>3/06</td><td>AgentPrune</td><td>2025 · ICLR</td><td>剪通信边、并行化降 token 与幻觉传播；I-04</td></tr>
+            <tr><td>3/07</td><td>AgentDropout</td><td>2025 · ACL</td><td>agent 数量可调超参；I-04</td></tr>
+            <tr><td>3/08</td><td>ADAS</td><td>2025 · ICLR</td><td>自动设计 agent 系统；H-09 / H-10</td></tr>
+            <tr><td>3/09</td><td>Multi-Agent-Design</td><td>2026 · ICLR</td><td>prompt × 拓扑联合优化；H-09 / H-10</td></tr>
+            <tr><td>3/10</td><td>MAS-Orchestra</td><td>2026 · ICML</td><td>编排器要看到全局状态；I-02 / H-10</td></tr>
+            <tr><td>3/11</td><td>Agent-as-a-Judge</td><td>2025 · ICML</td><td>独立 + 带工具 + 看轨迹的验证者；I-03 / I-06 / H-05</td></tr>
+            <tr><td>3/12</td><td>SupervisorAgent</td><td>2026 · ICLR</td><td>运行时监督与干预；I-02 / H-08</td></tr>
+            <tr><td>3/13</td><td>Node-Contribution-Backprop</td><td>2026 · ICML</td><td>贡献回传识别被污染节点；I-02</td></tr>
+            <tr><td>3/14</td><td>AutoDW</td><td>2026 · AAAI</td><td>可检查点、可回滚的控制原语；H-08 / H-10</td></tr>
+            <tr><td>3/15</td><td>Latent-Agents</td><td>2026 · ACL</td><td>多 agent 辩论蒸进单模型；I-04 / H-04 / H-11</td></tr>
+            <tr><td>3/16 ★</td><td>Single-vs-Multi</td><td>2026 · arXiv（AAAI 线索未确认）</td><td>同 token 预算多 agent 未必赢；I-04 / 不要做</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <span>RSI · 04 业务新洞察 · 基于 project4test P0–P4 与 洞察/RSI-KB.md（47 篇 · 2024–2026）</span>
+    <span>完整文字版：<a href="04-业务新洞察.md">04-业务新洞察.md</a> · 图表：<a href="01-总览与流程图.html">01</a> · 机制：<a href="02-关键机制.md">02</a> · SOP：<a href="03-执行手册与SOP.md">03</a></span>
+  </footer>
+</div>
+
+<button class="toTop" id="toTop" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  // H card filter
+  var fbtns = document.querySelectorAll('#hFilter .fbtn');
+  var hcards = document.querySelectorAll('#hGrid .hcard');
+  fbtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      fbtns.forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var f = btn.getAttribute('data-f');
+      hcards.forEach(function(c){
+        c.classList.toggle('hide', f !== 'all' && c.getAttribute('data-track') !== f);
+      });
+    });
+  });
+
+  // Stage tabs
+  var stages = [
+    { key:'session_context', name:'session_context',
+      how:'意图欠规范、约束冲突、被用户前提带偏；多轮 state 增量维护错。',
+      fix:'约束账本抽取；三类输入专项测试集；rubric 认可「澄清」；prev_session_context 机读化。',
+      tech:'H-01 约束账本；H-06 searchKey 隐式补全；I-05 输入侧治理。',
+      refs:'1/12–1/14 · 2/14 · 1/15' },
+    { key:'plan', name:'plan',
+      how:'约束组合（时长/数量/免费/风格）未回算；技能互斥规则选错；隐含约束没推。',
+      fix:'独立重推（给定正确上游）；硬约束回算规则；隐含约束显式写入 plan。',
+      tech:'H-01 注入生产 checklist；H-08 plan 后校验 + 回滚重规划；H-09 进化 references/plan.md。',
+      refs:'1/02 · 1/03 · 1/15 · 3/14' },
+    { key:'worker', name:'worker',
+      how:'工具入参与意图错位；检索/推送数量不一致；工具报错 vs 模型幻觉混为一类。',
+      fix:'失败签名区分 tool_error vs hallucination；TRAIL 式错误分类；tool args 规则校验。',
+      tech:'H-06 检索预算决策；H-05 事实核查工具；H-08 推送前不变量检查（数量/来源/去重/ID 存在）。',
+      refs:'1/09★ · 1/15 · 2/07 · 3/11' },
+    { key:'final', name:'final',
+      how:'约束遗漏、格式乱、冗长补偿、事实/链接虚构、对用户错误前提谄媚。',
+      fix:'约束账本逐条判；前提核查条款；链接/实体可核验。',
+      tech:'H-05 音乐事实核查 Agent；H-03 N-best + 冗长检测；H-07（若白盒）。',
+      refs:'1/12 · 1/16★ · 2/02 · 2/08 · 2/12' },
+    { key:'session_update', name:'session_update',
+      how:'样本 a1b2c3d4e5f6a7b8：lastAction 被本轮摘要覆盖，违反「禁止更新」。',
+      fix:'确定性不变量规则：parsed.lastAction == prev.lastAction 直接 diff；eval 输出字段级锚点；多轮回归集。',
+      tech:'H-08 运行时 diff 护栏（零模型成本）；H-02 过程信号；H-09 进化 rule 文案。',
+      refs:'1/04 · 3/13 · 3/14' },
+    { key:'card', name:'card',
+      how:'标题 ≤10 字 / 描述 ≤40 字等硬约束；内容不得超出歌单与 query 事实。',
+      fix:'字数/格式确定性规则 + 事实一致检查；卡片规则入 quick_check。',
+      tech:'H-03 多候选择优（低风险先上）；H-05 事实一致核查。',
+      refs:'1/02 · 1/03 · 2/05 · 2/06' },
+    { key:'web_knowledge', name:'web_knowledge',
+      how:'零命中条件、searchKey 质量、召回噪声；已有 web_recheck 但无成本/缓存账。',
+      fix:'over/under-search 标注；searchKey 与搜索触发回放；provenance 记录。',
+      tech:'H-06 决策器；H-05 工具复用与缓存；把复核能力共享给 final 事实核查。',
+      refs:'2/07 · 2/14 · 3/11' },
+    { key:'browser', name:'browser 域',
+      how:'点击错按钮进入设置页（导航类 vs 推理类）；工具入参错位；危险操作。',
+      fix:'失败签名区分 nav_fail / reason_fail；危险操作规则直判 S1。',
+      tech:'H-08 动作前状态/元素确认 + 危险动作拦截 + checkpoint 回滚；H-10 编排实验。',
+      refs:'1/17 · 1/15 · 3/12 · 3/14' },
+    { key:'analysis_agent', name:'分析 Agent（评测侧）',
+      how:'7 路并行成本无对照；只 1 阶段带外部工具；报告无证据锚点；裁判无元评测。',
+      fix:'I-01 字段契约；I-02 独立重推；I-03 golden set / meta-eval；I-04 预算对照。',
+      tech:'H-02 过程信号；H-04 自适应深度/蒸馏；H-05 工具共享。',
+      refs:'1/10 · 3/11 · 3/16★ · 3/15' },
+    { key:'evolution_agent', name:'进化 Agent（scaffold）',
+      how:'真实 report 过不了 extract_candidate；反例过粗；签名无约束维。',
+      fix:'I-08 normalizer + 最小对比反例 + 约束维签名；词表补齐。',
+      tech:'H-09 GEPA 引擎；H-02 过程信号喂回测；H-01 约束类型入签名。',
+      refs:'1/02 · 1/03 · 2/03 · 2/04 · 2/09' }
+  ];
+  var tabsEl = document.getElementById('stageTabs');
+  var panelEl = document.getElementById('stagePanel');
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function renderStage(idx){
+    var s = stages[idx];
+    panelEl.innerHTML =
+      '<h3>' + esc(s.name) + '</h3>' +
+      '<div class="sp-grid">' +
+        '<div class="sp-box"><b>业务里怎么错</b>' + esc(s.how) + '</div>' +
+        '<div class="sp-box"><b>先改什么</b>' + esc(s.fix) + '</div>' +
+        '<div class="sp-box"><b>加什么高科技</b>' + esc(s.tech) + '</div>' +
+        '<div class="sp-box"><b>洞察依据</b>' + esc(s.refs) + '</div>' +
+      '</div>';
+    tabsEl.querySelectorAll('.stab').forEach(function(b, i){
+      var on = i === idx;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  stages.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.className = 'stab' + (i === 0 ? ' on' : '');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.textContent = s.name;
+    b.addEventListener('click', function(){ renderStage(i); });
+    tabsEl.appendChild(b);
+  });
+  renderStage(0);
+
+  // to top
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    toTop.classList.toggle('show', window.scrollY > 600);
+  }, {passive:true});
+  toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
+</body>
+</html>

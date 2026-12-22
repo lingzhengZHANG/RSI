@@ -1,0 +1,15 @@
+{
+  "trace_id": "T-2001",
+  "domain": "browser",
+  "skill": "web_navigate",
+  "failed_stage": "worker",
+  "stage_findings": {"session_context": "pass", "plan": "pass", "worker": "fail", "final": "pass", "session_update": "pass", "card": "pass", "web_knowledge": "pass"},
+  "root_cause_type": "verification_failed",
+  "symptom": "点击了错误按钮，进入了设置页",
+  "root_cause": "worker 阶段在页面元素语义不明确时未做二次确认",
+  "trigger": {"query_type": "页面操作", "condition": "页面存在多个相似按钮且当前步骤为点击", "exclude": ["页面只有一个明确按钮"]},
+  "evidence": [{"trace_id": "T-2001", "anchor": "worker.step[5]", "quote": "点击了第一个名为设置的按钮"}],
+  "repair_hints": [{"stage": "worker", "target": {"type": "prompt", "file": "references/worker.md", "section": "元素选择与确认"}, "action": "相似按钮需二次确认"}],
+  "falsifiable_prediction": "相似按钮场景的 worker 通过率 +10pp，单按钮场景不降",
+  "created_at": "2026-12-15"
+}

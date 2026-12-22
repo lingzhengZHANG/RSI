@@ -1,0 +1,44 @@
+{
+  "id": "EXP-SHOPPING-WORKER-9346",
+  "domain": "shopping",
+  "scope": "skill",
+  "skill": "order_compare",
+  "stage": "worker",
+  "signature": "shopping|order_compare|worker|other",
+  "trigger": {
+    "query_type": "比价",
+    "condition": "抓取动态价格",
+    "exclude": [
+      "静态价格"
+    ]
+  },
+  "symptom": "价格抓取结果与页面实际显示不一致，原因未归类",
+  "evidence": [
+    {
+      "trace_id": "E-4006",
+      "anchor": "worker.price",
+      "quote": "价格抓取结果与页面实际显示不一致，原因未归类"
+    },
+    {
+      "trace_id": "E-5001",
+      "anchor": "worker.order_submit",
+      "quote": "未经用户确认直接执行了下单操作，产生重复扣费"
+    }
+  ],
+  "root_cause": "worker 阶段结果异常（未归类根因）",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/worker.md",
+    "section": "结果校验"
+  },
+  "counterexamples": [
+    "P-8005",
+    "P-8006"
+  ],
+  "falsifiable_prediction": "抓取 worker 通过率 +6pp，静态价格不降",
+  "support_count": 2,
+  "status": "candidate",
+  "created_at": "2026-12-20T11:30:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

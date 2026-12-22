@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-22",
+  "note": "价格与折扣是公开套餐信息（来源见各 plan.source），会随官方活动变化；本文件是唯一事实源，改这里即可改变选路结果。",
+  "selection": {
+    "mode": "discount_then_unit_cost",
+    "description": "只在已安装且已登录（或登录态未知）的 provider 中选；先按折扣力度（1 - 实付/标价）从大到小，折扣相同再比每积分成本（实付/积分）从小到大。",
+    "skip_when_needs_login": true,
+    "max_parallel_per_provider": 2,
+    "task_timeout_sec": 180
+  },
+  "providers": [
+    {
+      "name": "qoder",
+      "label": "Qoder CN CLI (qodercn)",
+      "kind": "cli",
+      "login_hint": "qodercn login   # 或 export QODERCN_PERSONAL_ACCESS_TOKEN=...",
+      "docs": "https://docs.qoder.cn/cli/",
+      "version_argv": [
+        "{home}/.local/bin/qoderclicn",
+        "--version"
+      ],
+      "auth_argv": [
+        "{home}/.local/bin/qoderclicn",
+        "status",
+        "-o",
+        "json"
+      ],
+      "auth_ok_regex": "\"logged_in\"\\s*:\\s*true",
+      "auth_needs_login_regex": "\"logged_in\"\\s*:\\s*false|Not logged in",
+      "run": {
+        "argv": [
+          "{home}/.local/bin/qoderclicn",
+          "-p",
+          "--output-format",
+          "json",
+          "--max-turns",
+          "2",
+          "-w",
+          "{workdir}"
+        ],
+        "stdin": "prompt",
+        "output": "json_envelope",
+        "model": "default"
+      },
+      "pricing": {
+        "plans": [
+          {
+            "name": "Pro 首月优惠",
+            "list_price": 59,
+            "effective_price": 29.9,
+            "credits": 2000,
+            "scope": "first_month",
+            "source": "https://codingplan.fyi/platforms/qoder-cn/"
+          },
+          {
+            "name": "Pro 包年折月",
+            "list_price": 59,
+            "effective_price": 53.1,
+            "credits": 2000,
+            "scope": "annual",
+            "source": "https://codingplan.fyi/platforms/qoder-cn/"
+          }
+        ],
+        "model_discount_note": "套餐内通用 Credits，无额外模型折扣"
+      }
+    },
+    {
+      "name": "workbuddy",
+      "label": "WorkBuddy 内置 CodeBuddy CLI",
+      "kind": "cli",
+      "login_hint": "bin/wb-codebuddy  # 或运行 WorkBuddy 桌面端登录；CLI 需单独登录：bin/wb-codebuddy -p \"登录检查\" 会提示 /login",
+      "docs": "https://www.workbuddy.cn/docs/workbuddy/Pricing",
+      "version_argv": [
+        "{root}/bin/wb-codebuddy",
+        "--version"
+      ],
+      "auth_argv": [
+        "{root}/bin/wb-codebuddy",
+        "-p",
+        "--max-turns",
+        "1",
+        "--tools",
+        "",
+        "只回复OK"
+      ],
+      "auth_ok_regex": "OK",
+      "auth_needs_login_regex": "Authentication required|Not logged in|Please.*login|请先登录",
+      "run": {
+        "argv": [
+          "{root}/bin/wb-codebuddy",
+          "-p",
+          "--output-format",
+          "json",
+          "--max-turns",
+          "2",
+          "--tools",
+          ""
+        ],
+        "stdin": "prompt",
+        "output": "json_envelope",
+        "model": "default"
+      },
+      "pricing": {
+        "plans": [
+          {
+            "name": "标准版 连续包年（折月）",
+            "list_price": 99,
+            "effective_price": 56,
+            "credits": 4000,
+            "scope": "annual",
+            "source": "https://www.workbuddy.cn/docs/workbuddy/Pricing"
+          },
+          {
+            "name": "标准版 连续包月",
+            "list_price": 99,
+            "effective_price": 70,
+            "credits": 4000,
+            "scope": "monthly",
+            "source": "https://www.workbuddy.cn/docs/workbuddy/Pricing"
+          }
+        ],
+        "model_discount_note": "限时加赠积分：标准版 2000→4000（已计入 credits）"
+      }
+    },
+    {
+      "name": "trae",
+      "label": "Trae CN CLI (traecli)",
+      "kind": "cli",
+      "login_hint": "traecli login --from-app   # 复用 Trae 桌面端登录态（无需再输密码）",
+      "docs": "https://docs.trae.cn/cli_command-line-parameters",
+      "version_argv": [
+        "{home}/.local/bin/traecli",
+        "--version"
+      ],
+      "auth_argv": [
+        "{home}/.local/bin/traecli",
+        "login",
+        "status"
+      ],
+      "auth_ok_regex": "已保存|logged|Email|Account",
+      "auth_needs_login_regex": "not logged|未登录|login required|please login",
+      "runtime_note": "traecli 初始化会话时会调用 sandbox-exec；若跑在 WorkBuddy agent 沙箱内会报 'fs sandbox helper failed / sandbox_apply: Operation not permitted'，需在普通 Terminal 里跑 swarm。",
+      "run": {
+        "argv": [
+          "{home}/.local/bin/traecli",
+          "exec",
+          "--json",
+          "--skip-git-repo-check",
+          "--"
+        ],
+        "stdin": "prompt",
+        "output": "jsonl",
+        "model": "default"
+      },
+      "pricing": {
+        "plans": [
+          {
+            "name": "Pro 首月优惠",
+            "list_price": 99,
+            "effective_price": 69,
+            "credits": 4000,
+            "scope": "first_month",
+            "source": "https://docs.trae.cn/ide_plans-and-billing"
+          },
+          {
+            "name": "Pro 连续包月",
+            "list_price": 99,
+            "effective_price": 89,
+            "credits": 4000,
+            "scope": "monthly",
+            "source": "https://docs.trae.cn/ide_plans-and-billing"
+          }
+        ],
+        "model_discount_note": "模型级折扣：Seed 2.1 模型 2.5 折；DeepSeek-V4.1 闲时 5 折（https://www.trae.cn/pricing）"
+      }
+    },
+    {
+      "name": "qwen",
+      "label": "千问 Qwen Code CLI",
+      "kind": "cli",
+      "login_hint": "qwen  # 进入交互界面后输入 /auth 选择 Qwen Account 登录（或按文档配置 API key）",
+      "docs": "https://qwenlm.github.io/qwen-code-docs/",
+      "version_argv": [
+        "qwen",
+        "--version"
+      ],
+      "auth_argv": [
+        "sh",
+        "-c",
+        "if [ -f \"$HOME/.qwen/oauth_creds.json\" ] || grep -q selectedType \"$HOME/.qwen/settings.json\" 2>/dev/null; then echo AUTH_STATE_LOGGED_IN; else echo AUTH_STATE_NOT_LOGGED_IN; fi"
+      ],
+      "auth_ok_regex": "AUTH_STATE_LOGGED_IN",
+      "auth_needs_login_regex": "AUTH_STATE_NOT_LOGGED_IN",
+      "run": {
+        "argv": [
+          "qwen",
+          "-o",
+          "json",
+          "--approval-mode",
+          "plan"
+        ],
+        "stdin": "prompt",
+        "output": "json_envelope",
+        "model": "default"
+      },
+      "pricing": {
+        "plans": [
+          {
+            "name": "Coding Plan Pro 首月特惠",
+            "list_price": 200,
+            "effective_price": 39.9,
+            "credits": 90000,
+            "scope": "first_month",
+            "source": "https://help.aliyun.com/zh/document_detail/3023066.html"
+          },
+          {
+            "name": "Coding Plan Pro",
+            "list_price": 200,
+            "effective_price": 200,
+            "credits": 90000,
+            "scope": "monthly",
+            "source": "https://help.aliyun.com/zh/document_detail/3023066.html"
+          }
+        ],
+        "model_discount_note": "Qwen OAuth 免费额度已于 2026-04-15 停止；现需 Coding Plan 订阅或 ModelStudio/QwenCloud API key"
+      }
+    },
+    {
+      "name": "doubao",
+      "label": "豆包 CLI (@bytedance/doubao-cli)",
+      "kind": "cli",
+      "login_hint": "doubao login  # 扫码登录",
+      "docs": "https://doubao.com/work/docs/zh-cn/doubao-cli",
+      "version_argv": [
+        "doubao",
+        "--version"
+      ],
+      "auth_argv": [
+        "doubao",
+        "auth",
+        "status"
+      ],
+      "auth_ok_regex": "登录成功|用户 ?ID|logged_in\\s*:\\s*true|已登录",
+      "auth_needs_login_regex": "login_required|未登录",
+      "run": {
+        "argv": [
+          "sh",
+          "-c",
+          "doubao -C '{workdir}' -p - --output-format json 2>/dev/null | grep '^\\{\"type\":\"result\"'"
+        ],
+        "stdin": "prompt",
+        "output": "json_envelope",
+        "model": "default"
+      },
+      "pricing": {
+        "plans": [
+          {
+            "name": "专业版 标准套餐 连续包年（折月）",
+            "list_price": 68,
+            "effective_price": 57.3,
+            "credits": 5,
+            "scope": "annual",
+            "source": "https://www.nfnews.com/content/ky9vAkma3G.html"
+          },
+          {
+            "name": "专业版 标准套餐 连续包月",
+            "list_price": 68,
+            "effective_price": 68,
+            "credits": 5,
+            "scope": "monthly",
+            "source": "https://www.nfnews.com/content/ky9vAkma3G.html"
+          },
+          {
+            "name": "专业版 加强套餐 连续包年（折月）",
+            "list_price": 200,
+            "effective_price": 170.7,
+            "credits": 20,
+            "scope": "annual",
+            "source": "https://www.nfnews.com/content/ky9vAkma3G.html"
+          }
+        ],
+        "model_discount_note": "credits 为相对额度倍数（免费版=1，标准=5 倍，加强=20 倍，高级=50 倍），与其他 provider 的积分不直接可比；免费版保留基本权益"
+      }
+    },
+    {
+      "name": "local",
+      "label": "内置 local worker（兜底）",
+      "kind": "builtin",
+      "always_available": true,
+      "note": "确定性模板合成器：不调用任何外部模型，保证三家 CLI 均未登录时闭环也能跑通。"
+    }
+  ]
+}

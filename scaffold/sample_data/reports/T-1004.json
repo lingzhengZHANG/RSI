@@ -1,0 +1,15 @@
+{
+  "trace_id": "T-1004",
+  "domain": "music",
+  "skill": "playlist_edit",
+  "failed_stage": "plan",
+  "stage_findings": {"session_context": "pass", "plan": "fail", "worker": "pass", "final": "pass", "session_update": "pass", "card": "pass", "web_knowledge": "pass"},
+  "root_cause_type": "missing_constraint_check",
+  "symptom": "计划未回算总时长，生成结果不满足约束",
+  "root_cause": "plan 阶段缺少硬约束回算校验节点",
+  "trigger": {"query_type": "歌单续写", "condition": "用户给出总时长或总数量约束", "exclude": ["纯推荐", "只要风格不要数量"]},
+  "evidence": [{"trace_id": "T-1004", "anchor": "plan.step[3]", "quote": "未检查总时长是否等于 45 分钟"}],
+  "repair_hints": [{"stage": "plan", "target": {"type": "prompt", "file": "references/plan.md", "section": "约束校验"}, "action": "增加总时长回算节点"}],
+  "falsifiable_prediction": "带时长约束的 plan 样本通过率 +10pp，不带约束样本不降",
+  "created_at": "2026-12-16"
+}

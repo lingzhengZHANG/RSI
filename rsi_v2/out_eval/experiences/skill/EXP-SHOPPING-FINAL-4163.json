@@ -1,0 +1,44 @@
+{
+  "id": "EXP-SHOPPING-FINAL-4163",
+  "domain": "shopping",
+  "scope": "skill",
+  "skill": "order_compare",
+  "stage": "final",
+  "signature": "shopping|order_compare|final|premature_stop",
+  "trigger": {
+    "query_type": "比价",
+    "condition": "用户指定了平台清单",
+    "exclude": [
+      "未指定平台"
+    ]
+  },
+  "symptom": "只对比了 2 个平台就提前结束，未覆盖用户要求的全部 5 个平台",
+  "evidence": [
+    {
+      "trace_id": "E-4003",
+      "anchor": "final.summary",
+      "quote": "只对比了 2 个平台就提前结束，未覆盖用户要求的全部 5 个平台"
+    },
+    {
+      "trace_id": "E-5002",
+      "anchor": "final.display",
+      "quote": "本轮无支付操作，不存在扣费错误，仅展示比价结果"
+    }
+  ],
+  "root_cause": "final 阶段提前收尾，未完成全量对比",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/final.md",
+    "section": "完整性检查"
+  },
+  "counterexamples": [
+    "P-8005",
+    "P-8006"
+  ],
+  "falsifiable_prediction": "指定平台的 final 通过率 +10pp，未指定不降",
+  "support_count": 2,
+  "status": "active",
+  "created_at": "2026-12-20T10:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}

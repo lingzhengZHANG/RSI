@@ -1,0 +1,66 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "E-4005",
+  "domain": "code",
+  "skill": "code_review",
+  "query_type": "代码评审",
+  "created_at": "2026-12-20T11:00:00+08:00",
+  "analyzed_at": "2026-12-20T11:00:00+08:00",
+  "versions": {
+    "agent": "v1.5.0",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "worker",
+  "stage_findings": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "fail",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "pass",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "own_error",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "tool_error_unhandled",
+  "symptom": "调用 AST 解析工具超时后未重试也未降级，直接返回空结果",
+  "root_cause": "worker 阶段工具异常未处理",
+  "evidence": [
+    {
+      "trace_id": "E-4005",
+      "anchor": "worker.tool_timeout",
+      "quote": "调用 AST 解析工具超时后未重试也未降级，直接返回空结果"
+    }
+  ],
+  "trigger": {
+    "query_type": "代码评审",
+    "condition": "调用外部解析工具",
+    "exclude": [
+      "无工具调用"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "worker",
+      "target": {
+        "type": "prompt",
+        "file": "references/worker.md",
+        "section": "异常处理"
+      },
+      "action": "增加重试与降级"
+    }
+  ],
+  "falsifiable_prediction": "工具调用 worker 通过率 +9pp，无工具调用不降",
+  "severity": "S2",
+  "severity_source": "rubric",
+  "deterministic_hits": []
+}

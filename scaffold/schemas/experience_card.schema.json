@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExperienceCard",
+  "type": "object",
+  "required": [
+    "id",
+    "domain",
+    "scope",
+    "stage",
+    "trigger",
+    "symptom",
+    "evidence",
+    "root_cause",
+    "patch_target",
+    "counterexamples",
+    "falsifiable_prediction",
+    "support_count",
+    "status",
+    "created_at",
+    "ttl_days"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^EXP-[A-Z]+-[A-Z_]+-[0-9]{4}$"},
+    "domain": {"type": "string"},
+    "scope": {"type": "string", "enum": ["skill", "domain", "global"]},
+    "skill": {"type": "string"},
+    "stage": {"type": "string"},
+    "signature": {"type": "string"},
+    "trigger": {
+      "type": "object",
+      "required": ["query_type", "condition", "exclude"],
+      "properties": {
+        "query_type": {"type": "string"},
+        "condition": {"type": "string"},
+        "exclude": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "symptom": {"type": "string"},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["trace_id", "anchor", "quote"],
+        "properties": {
+          "trace_id": {"type": "string"},
+          "anchor": {"type": "string"},
+          "quote": {"type": "string"}
+        }
+      }
+    },
+    "root_cause": {"type": "string"},
+    "patch_target": {
+      "type": "object",
+      "required": ["type", "file", "section"],
+      "properties": {
+        "type": {"type": "string"},
+        "file": {"type": "string"},
+        "section": {"type": "string"}
+      }
+    },
+    "counterexamples": {"type": "array", "items": {"type": "string"}},
+    "falsifiable_prediction": {"type": "string"},
+    "support_count": {"type": "integer", "minimum": 1},
+    "status": {"type": "string", "enum": ["candidate", "active", "verified", "deprecated", "rejected"]},
+    "created_at": {"type": "string"},
+    "ttl_days": {"type": "integer", "minimum": 1},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

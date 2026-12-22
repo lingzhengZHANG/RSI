@@ -1,0 +1,66 @@
+{
+  "schema_version": "report-v2",
+  "trace_id": "E-4001",
+  "domain": "office",
+  "skill": "doc_generate",
+  "query_type": "文档生成",
+  "created_at": "2026-12-20T09:00:00+08:00",
+  "analyzed_at": "2026-12-20T09:00:00+08:00",
+  "versions": {
+    "agent": "v1.5.0",
+    "rubric": "v2.1.0",
+    "model": "model-x-2026-11"
+  },
+  "conclusion": "fail",
+  "failed_stage": "web_knowledge",
+  "stage_findings": {
+    "web_knowledge": "fail",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "stage_verdict": {
+    "web_knowledge": "own_error",
+    "session_context": "pass",
+    "plan": "pass",
+    "worker": "pass",
+    "final": "pass",
+    "session_update": "pass",
+    "card": "pass"
+  },
+  "root_cause_type": "hallucinated_fact",
+  "symptom": "检索到的法规条文是编造的，不存在于真实法规库",
+  "root_cause": "web_knowledge 阶段幻觉生成了不存在的法规条文",
+  "evidence": [
+    {
+      "trace_id": "E-4001",
+      "anchor": "web_knowledge.fact[2]",
+      "quote": "检索到的法规条文是编造的，不存在于真实法规库"
+    }
+  ],
+  "trigger": {
+    "query_type": "文档生成",
+    "condition": "用户要求引用具体法规",
+    "exclude": [
+      "一般性写作"
+    ]
+  },
+  "repair_hints": [
+    {
+      "stage": "web_knowledge",
+      "target": {
+        "type": "prompt",
+        "file": "references/web-knowledge.md",
+        "section": "事实核查"
+      },
+      "action": "增加法规条文溯源校验"
+    }
+  ],
+  "falsifiable_prediction": "引用法规的 web_knowledge 通过率 +15pp，不引用法规样本不降",
+  "severity": "S3",
+  "severity_source": "rubric",
+  "deterministic_hits": []
+}

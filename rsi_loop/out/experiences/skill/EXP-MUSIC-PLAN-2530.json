@@ -1,0 +1,41 @@
+{
+  "id": "EXP-MUSIC-PLAN-2530",
+  "domain": "music",
+  "scope": "skill",
+  "skill": "recommend",
+  "stage": "plan",
+  "signature": "music|recommend|plan|ignored_user_pref",
+  "root_cause_type": "ignored_user_pref",
+  "severity": "S3",
+  "trigger": {
+    "query_type": "歌曲推荐",
+    "condition": "用户明确指定曲风偏好",
+    "exclude": [
+      "用户未指定偏好"
+    ]
+  },
+  "symptom": "推荐计划忽略了用户明确的曲风偏好",
+  "evidence": [
+    {
+      "trace_id": "T-1006",
+      "anchor": "plan.step[1]",
+      "quote": "plan.step[1].genre 与用户偏好不一致：偏好为轻快民谣，计划曲风为重金属，并且没有记录该偏好是必须满足的条件"
+    }
+  ],
+  "root_cause": "plan 阶段未把用户偏好作为硬条件传递",
+  "patch_target": {
+    "type": "prompt",
+    "file": "references/plan.md",
+    "section": "偏好传递"
+  },
+  "counterexamples": [
+    "T-9003",
+    "T-9004"
+  ],
+  "falsifiable_prediction": "带明确曲风偏好的推荐样本通过率会提高 8 个百分点（+8pp）",
+  "support_count": 1,
+  "status": "candidate",
+  "created_at": "2026-12-17T15:00:00+08:00",
+  "ttl_days": 90,
+  "notes": []
+}
