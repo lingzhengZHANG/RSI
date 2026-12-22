@@ -308,7 +308,7 @@
     <div class="grid3">
       <div class="card">
         <h3><span class="num-badge red">缺口 1</span>评测口径还不可计量、经验映射靠手工</h3>
-        <p>02/03 已定义示例歌手案例的字段映射表并手工写出经验卡样例，但真实 report 仍只有文字结论，没有证据锚点等可执行字段；把 raw report 直接喂给 <code>scaffold/evolution/extract.py</code> 会因「缺少证据锚点」整条拒收，每日 ~100 条不能靠人逐条规范化；裁判（7 个 eval-worker）也没做过元评测。</p>
+        <p>02/03 已定义示例歌手案例的字段映射表并手工写出经验卡样例，但真实 report 仍只有文字结论，没有证据锚点等可执行字段；把 raw report 直接喂给 <code>code/scaffold/evolution/extract.py</code> 会因「缺少证据锚点」整条拒收，每日 ~100 条不能靠人逐条规范化；裁判（7 个 eval-worker）也没做过元评测。</p>
         <div class="refs"><span class="ref">1/02</span><span class="ref">1/03</span><span class="ref">1/04</span><span class="ref">1/09★</span><span class="ref">1/10</span><span class="ref">1/11</span><span class="ref">3/13</span></div>
         <div class="kv"><b>对应：</b>I-01 · I-02 · I-03 · I-08</div>
       </div>
@@ -649,7 +649,7 @@
 }</pre>
         <ul>
           <li>raw report 无 <code>evidence</code> 锚点 / <code>trigger</code> / 补丁目标文件；02 映射表里的 failed_stage / root_cause_type 仍靠人工规范化</li>
-          <li>直接喂 <code>scaffold/evolution/extract.py</code> 会先因「缺少证据锚点」拒收</li>
+          <li>直接喂 <code>code/scaffold/evolution/extract.py</code> 会先因「缺少证据锚点」拒收</li>
           <li>该失败本质是 JSON 字段 diff，却仍由 LLM 判定</li>
         </ul>
       </div>

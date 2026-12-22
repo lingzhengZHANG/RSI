@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RSI · 论文图谱 — 错配定位 / 环节优化 / Subagent 设计</title>
+<meta name="description" content="63 篇 2024–2026 CCF-A 论文的三条技术路线：错配发生在哪一环、这一环怎么修、subagent 怎么设计。2026-12-22 增补 16 篇 NeurIPS / KDD / TACL 新论文。">
+<link rel="stylesheet" href="assets/atlas.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23080d1c'/><circle cx='16' cy='16' r='7' fill='none' stroke='%2335d0ff' stroke-width='2.5'/><circle cx='16' cy='16' r='2.5' fill='%23a8f02a'/></svg>">
+</head>
+<body>
+
+<div class="ambient" aria-hidden="true">
+  <div class="mesh"></div>
+  <div class="beam"></div>
+  <canvas id="stars"></canvas>
+  <div class="grid"></div>
+  <div class="grain"></div>
+</div>
+<div class="section-tint" id="tint" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="brand">
+    <div class="mark"></div>
+    <div><b>RSI 论文图谱</b><span>failure · fix · design</span></div>
+  </div>
+  <nav class="nav-links" id="navlinks" aria-label="章节导航">
+    <a href="#chain">因果链</a>
+    <a href="#routes">三条路线</a>
+    <a href="#evolution">演进</a>
+    <a href="#library">论文库</a>
+    <a href="#concepts">关键词</a>
+    <a href="#plan">阅读计划</a>
+    <a href="#verify">核验边界</a>
+  </nav>
+  <div class="nav-right">
+    <div class="progress-ring" title="已读进度">
+      <svg width="38" height="38" viewBox="0 0 38 38">
+        <circle cx="19" cy="19" r="15.5" fill="none" stroke="rgba(143,166,216,.2)" stroke-width="3"/>
+        <circle id="ring" cx="19" cy="19" r="15.5" fill="none" stroke="url(#rg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4"/>
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35d0ff"/><stop offset="1" stop-color="#a8f02a"/></linearGradient></defs>
+      </svg>
+      <div class="val" id="ringval">0%</div>
+    </div>
+    <button class="btn tiny" id="btnExportTop" title="导出当前筛选结果为 Markdown">导出清单</button>
+  </div>
+  <div class="nav-prog" id="navprog"></div>
+</header>
+
+<div class="shell">
+
+  <!-- ══════════ 常驻控制区 ══════════ -->
+  <aside class="rail" id="rail" aria-label="图谱控制台">
+    <div class="count" id="railCount">命中 <b>63</b> / 63 篇</div>
+
+    <div class="grp wide">
+      <h4>检索</h4>
+      <input class="field" id="q" type="search" placeholder="模型名 / 标题 / 关键词 / arXiv…" autocomplete="off" aria-label="搜索论文">
+      <div class="row" id="activeFilters" style="margin-top:8px"></div>
+    </div>
+
+    <div class="grp">
+      <h4>线程</h4>
+      <div class="row" id="fThread"></div>
+    </div>
+
+    <div class="grp">
+      <h4>年份</h4>
+      <div class="row" id="fYear"></div>
+    </div>
+
+    <div class="grp">
+      <h4>会议</h4>
+      <div class="row" id="fVenue"></div>
+    </div>
+
+    <div class="grp">
+      <h4>因果链环节</h4>
+      <select class="field" id="fStage" aria-label="按环节筛选"></select>
+    </div>
+
+    <div class="grp">
+      <h4>核验等级</h4>
+      <select class="field" id="fStars" aria-label="按核验等级筛选">
+        <option value="all">全部（含 ★ 未核验）</option>
+        <option value="3">仅 ★★★ OpenReview 直查</option>
+        <option value="2">★★ 及以上（A 类可引）</option>
+        <option value="1">仅 ★ 未核到 A 类</option>
+      </select>
+    </div>
+
+    <div class="grp">
+      <h4>排序</h4>
+      <select class="field" id="fSort" aria-label="排序方式">
+        <option value="read">推荐阅读顺序</option>
+        <option value="yearAsc">年份 ↑（看发展）</option>
+        <option value="yearDesc">年份 ↓（看最新）</option>
+        <option value="venue">会议分组</option>
+        <option value="stars">核验等级 ↓</option>
+        <option value="name">模型名 A→Z</option>
+      </select>
+    </div>
+
+    <div class="grp">
+      <h4>阅读状态</h4>
+      <label class="switch"><span>只看未读</span><input type="checkbox" id="fUnread"><span class="track"></span></label>
+      <label class="switch"><span>只看收藏</span><input type="checkbox" id="fFav"><span class="track"></span></label>
+      <label class="switch"><span>只看本轮新增</span><input type="checkbox" id="fFresh"><span class="track"></span></label>
+    </div>
+
+    <div class="grp">
+      <h4>显示</h4>
+      <div class="lbl"><span>卡片密度</span><b id="vDens">1.00×</b></div>
+      <input type="range" id="rDens" min="0.8" max="1.35" step="0.05" value="1" aria-label="卡片密度">
+      <div class="lbl" style="margin-top:8px"><span>字号</span><b id="vScale">1.00×</b></div>
+      <input type="range" id="rScale" min="0.9" max="1.25" step="0.05" value="1" aria-label="字号缩放">
+      <div class="lbl" style="margin-top:8px"><span>光晕强度</span><b id="vGlow">1.00×</b></div>
+      <input type="range" id="rGlow" min="0" max="1.6" step="0.1" value="1" aria-label="光晕强度">
+      <label class="switch" style="margin-top:6px"><span>背景动效</span><input type="checkbox" id="fMotion" checked><span class="track"></span></label>
+      <label class="switch"><span>高对比文字</span><input type="checkbox" id="fContrast"><span class="track"></span></label>
+    </div>
+
+    <div class="grp">
+      <h4>动作</h4>
+      <div class="actions">
+        <button class="btn" id="btnReset">重置筛选</button>
+        <button class="btn" id="btnRandom">随机深读</button>
+        <button class="btn" id="btnSaveView">保存视图</button>
+        <button class="btn" id="btnExport">导出 MD</button>
+        <button class="btn" id="btnMarkRound" style="grid-column:1/-1">标记本轮已读</button>
+        <button class="btn ghost" id="btnClearRead" style="grid-column:1/-1">清空阅读记录</button>
+      </div>
+      <div class="saved-views" id="savedViews"></div>
+    </div>
+  </aside>
+
+  <!-- ══════════ 主内容 ══════════ -->
+  <main class="main">
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="kicker rv"><span class="pulse"></span>2024 – 2026 · CCF-A · 63 篇论文 · 三条技术路线</div>
+      <h1 class="rv" style="--i:1">
+        输出不满足需求时，
+        <span class="l2">错在哪一环，怎么修，怎么拆。</span>
+        <span class="l3">把 63 篇论文排成一条可走的路线：先定位，再优化，最后进一步优化 subagent 框架。</span>
+      </h1>
+      <p class="lede rv" style="--i:2">
+        这不是文献列表，而是一张<b>因果链地图</b>：从 query 到输出共 7 个环节，每个环节都有"会怎么错"的实证、
+        "怎么修"的阶梯、以及"该怎么设计 agent 边界"的原则。左侧控制台随时筛选，点任意卡片看全文要点与 arXiv 原文。
+      </p>
+
+      <div class="hero-stats" id="heroStats"></div>
+
+      <div class="update-strip rv" id="updateStrip" style="--i:3">
+        <span class="tag">2026-12-22 增补</span>
+        <span class="txt"><b>+16 篇 2026 新论文</b>：NeurIPS 2026 ×13 · KDD 2026 ×1 · TACL 2026 ×2，全部完成录用核验（OpenReview / ACL Anthology / arXiv）。</span>
+        <button class="btn tiny" id="btnFresh" aria-pressed="false">只看本轮新增</button>
+      </div>
+
+      <div class="hero-dist rv" id="heroDist" style="--i:3"></div>
+
+      <div class="hero-ribbon rv" style="--i:4">
+        <div class="cap">三条路线如何接在一起 · click a lane to jump</div>
+        <svg viewBox="0 0 1000 190" role="img" aria-label="三条路线示意：定位、优化、架构">
+          <defs>
+            <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#35d0ff"/><stop offset="1" stop-color="#4d8dff"/></linearGradient>
+            <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#a8f02a"/><stop offset="1" stop-color="#2ee6a8"/></linearGradient>
+            <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#ff3d9a"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+            <marker id="ah1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#4d8dff"/></marker>
+            <marker id="ah2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#2ee6a8"/></marker>
+            <marker id="ah3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#ffb02e"/></marker>
+            <marker id="ahv" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#8b7bff"/></marker>
+          </defs>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="12">
+            <path class="flowline" d="M40 44 H892" stroke="url(#g1)" stroke-width="2.5" fill="none" marker-end="url(#ah1)"/>
+            <path class="flowline" d="M40 98 H892" stroke="url(#g2)" stroke-width="2.5" fill="none" marker-end="url(#ah2)" style="animation-delay:.3s"/>
+            <path class="flowline" d="M40 152 H892" stroke="url(#g3)" stroke-width="2.5" fill="none" marker-end="url(#ah3)" style="animation-delay:.6s"/>
+            <g fill="#f7f2e6">
+              <text x="40" y="30">① 定位 · 22 篇</text><text x="330" y="30" fill="#8fa6d8">失败分类 → 归因任务 → 假设验证 · 在线审计 → 状态/置信信号</text>
+              <text x="40" y="84">② 优化 · 20 篇</text><text x="330" y="84" fill="#8fa6d8">外部判据 → 免费步级判据 → 策略/约束 → 表征/权重 → 结构</text>
+              <text x="40" y="138">③ 架构 · 21 篇</text><text x="330" y="138" fill="#8fa6d8">切分交接 → 拓扑可搜索 → 独立验证 → 在线拦截 → 成本判据</text>
+            </g>
+            <g stroke="#8b7bff" stroke-width="1.6" fill="none" opacity=".9">
+              <path class="flowline" d="M250 47 C 250 62, 268 64, 268 94" marker-end="url(#ahv)"/>
+              <path class="flowline" d="M560 101 C 560 116, 578 118, 578 148" marker-end="url(#ahv)" style="animation-delay:.45s"/>
+              <path class="flowline" d="M900 150 C 950 148, 962 120, 962 70 L 962 50" marker-end="url(#ahv)" style="animation-delay:.9s"/>
+            </g>
+            <g font-size="10.5" fill="#c3b8ff">
+              <text x="286" y="66">定位不到 → 给每步判据</text>
+              <text x="596" y="120">判据会错 → 独立验证者</text>
+              <text x="700" y="178">在线拦截 → 反哺归因基准</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 因果链 -->
+    <section id="chain">
+      <div class="sec-head rv">
+        <div class="idx">01 · causal chain</div>
+        <h2>七个环节，<em>错配各有形态</em></h2>
+        <p>点任一环节：右侧列出命中该环节的论文，同时论文库自动按此环节筛选。这是"第一个出错的中间结果在哪"的坐标系。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="pipe-wrap">
+        <div class="pipe" id="pipe"></div>
+        <div class="pipe-side" id="pipeSide"></div>
+      </div>
+    </section>
+
+    <!-- 三条路线 -->
+    <section id="routes">
+      <div class="sec-head rv">
+        <div class="idx">02 · routes</div>
+        <h2>三条路线，<em>按阅读序号连读</em></h2>
+        <p>每条线内部再分层：分组标题是"这一层解决什么"，站点序号即文件名序号。灰掉的站点表示被当前筛选排除。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="lanes" id="lanes"></div>
+      <div class="sec-head rv" style="margin-top:38px">
+        <div class="idx">02b · seams</div>
+        <h2 style="font-size:clamp(20px,2.4vw,28px)">三条线的<em>接缝</em>：结论是怎么传过去的</h2>
+      </div>
+      <div class="seams" id="seams"></div>
+    </section>
+
+    <!-- 演进 -->
+    <section id="evolution">
+      <div class="sec-head rv">
+        <div class="idx">03 · evolution</div>
+        <h2>2024 → 2026，<em>问题是怎么被推进的</em></h2>
+        <p>同一线程横向对比三年：每一年解决的是上一年留下的哪个缺口。箭头方向即技术演进方向。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="evo" id="evo"></div>
+    </section>
+
+    <!-- 论文库 -->
+    <section id="library">
+      <div class="sec-head rv">
+        <div class="idx">04 · library</div>
+        <h2>63 篇卡片，<em>筛完再深读</em></h2>
+        <p>卡片给出：阅读序号 · 模型名 · 年份会议 · 核验星级 · 一句话结论 · 关键词 · 命中的环节。点开抽屉看完整要点与 arXiv 原文。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="lib-bar">
+        <div class="res" id="libRes"></div>
+        <div class="spacer"></div>
+        <div class="viewtabs" id="viewtabs" role="tablist" aria-label="视图切换">
+          <button data-v="grid" class="on" role="tab" aria-selected="true">卡片</button>
+          <button data-v="list" role="tab" aria-selected="false">紧凑列表</button>
+          <button data-v="route" role="tab" aria-selected="false">路线图</button>
+        </div>
+        <button class="btn tiny" id="btnSelectAll">全选当前</button>
+        <button class="btn tiny" id="btnReadSel">标记已读</button>
+      </div>
+      <div id="libBody"></div>
+    </section>
+
+    <!-- 关键词 -->
+    <section id="concepts">
+      <div class="sec-head rv">
+        <div class="idx">05 · keywords</div>
+        <h2>关键词词典，<em>点一下就筛</em></h2>
+        <p><span id="conceptCount">50</span> 个概念是这套文献的公共词汇。数字是命中论文数；点击即把论文库筛到该概念，再点一次取消。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="concepts" id="conceptGrid"></div>
+    </section>
+
+    <!-- 阅读计划 -->
+    <section id="plan">
+      <div class="sec-head rv">
+        <div class="idx">06 · reading plan</div>
+        <h2>四轮读完，<em>进度自动记</em></h2>
+        <p>序号即顺序：每个文件夹从 01 连读到末尾再进下一个。标记已读会同步到卡片、路线站点与顶部进度环（存在本机浏览器）。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="rounds" id="rounds"></div>
+      <div class="halfday rv">
+        <h3>只有半天？读这 8 篇</h3>
+        <p>覆盖三个问题的当前边界：失败分类 → 归因上限 → 在线预警 → 自纠否定 → 不重训的 RL 级收益 → RL 免费步级判据 → 通信剪枝 → 并行成本判据。</p>
+        <div class="seq" id="halfday"></div>
+      </div>
+    </section>
+
+    <!-- 核验边界 -->
+    <section id="verify">
+      <div class="sec-head rv">
+        <div class="idx">07 · verification</div>
+        <h2>核验等级与<em>不要误引的边界</em></h2>
+        <p>DBLP 反爬、Semantic Scholar 限流，因此核验走 OpenReview API + arXiv API 双路（期刊走 ACL Anthology 出版页）。下面这些是高被引但非 CCF-A 的工作，以及编号待确认的 A 类线索。</p>
+        <div class="rule"></div>
+      </div>
+      <div class="legend rv">
+        <div class="li"><b>★★★</b> OpenReview 录用记录 / ACL Anthology 出版页直查</div>
+        <div class="li"><b>★★</b> arXiv camera-ready Comments 作者自述</div>
+        <div class="li"><b>★</b> 仅 arXiv，文件名会议位写 ARXIV，勿当 CCF-A 引用</div>
+      </div>
+      <div class="verif">
+        <div class="tbl-wrap rv">
+          <table id="exTable">
+            <thead><tr><th>论文</th><th>arXiv</th><th>真实状态</th><th>二次核到</th><th>备注</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="leads rv">
+          <h3>A 类待补线索</h3>
+          <div class="note">标题/会议来自检索记录，但给出的 arXiv 编号回查后指向无关论文，故未入库。补齐需重走双路核验。</div>
+          <div id="leadList"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div>
+        <h4>阅读顺序</h4>
+        <p>阅读序号即推荐阅读顺序；全文通过 arXiv 与录用记录链接查看，不依赖本地 PDF。</p>
+        <p>会议年份与核验信息见卡片元信息；arXiv 编号由本图谱与 <code>RSI-KB.md</code> 保管。</p>
+      </div>
+      <div>
+        <h4>核验方法</h4>
+        <ul>
+          <li>OpenReview <code>notes/search</code> + group 限定查询确认 venue</li>
+          <li>arXiv API <code>id_list</code> 回查标题，剔除编号错位</li>
+          <li>二手来源的会议名一律不采信（WebArena 曾被误标 ACL 2024）</li>
+        </ul>
+      </div>
+      <div>
+        <h4>三条线的一句话</h4>
+        <ul>
+          <li><b style="color:var(--t1)">定位</b>：发现失败容易，定位环节难；前两族失败改模型无效。</li>
+          <li><b style="color:var(--t2)">优化</b>：先给判据，再谈训练；修输入端常比修生成端划算。</li>
+          <li><b style="color:var(--t3)">架构</b>：拓扑与规模是可调超参；以预算对齐的单 agent 为基线，衡量每一步优化的增量。</li>
+        </ul>
+      </div>
+      <div class="sig">
+        <span id="sigTotal">RSI · 63 篇论文</span><span id="sig2026">2026: 42 篇</span><span id="sigOld">2024–2025: 21 篇</span><span id="sigStar">★ 未核验: 3 篇</span><span id="sigRead">已读 0 / 63</span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="论文详情" aria-hidden="true">
+  <div class="dh" id="drawerHead"></div>
+  <div class="db" id="drawerBody"></div>
+  <div class="nav-prev-next">
+    <button class="btn" id="dPrev">← 上一篇</button>
+    <button class="btn" id="dNext">下一篇 →</button>
+  </div>
+</aside>
+<button class="to-top" id="toTop" aria-label="回到顶部" title="回到顶部">↑</button>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+</body>
+</html>

@@ -336,7 +336,7 @@ severity, severity_source, cluster_id, report_path, report_url, feedback
 ## 跑通示例（已实测通过）
 
 ```bash
-cd project4test/scaffold
+cd project4test/code/scaffold
 python3 -m evolution.cli demo
 ```
 

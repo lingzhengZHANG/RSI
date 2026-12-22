@@ -6,7 +6,7 @@
 ## 一键跑通
 
 ```bash
-cd project4test/rsi_loop
+cd project4test/code/rsi_loop
 python3 pipeline.py            # 全流程：探测 → 生成 10 份理想 report → 台账 → 经验卡 → 周报
 python3 swarm.py doctor        # 只看三家 CLI 的安装/登录状态与折扣排序
 python3 -m unittest discover -s tests -v   # 4 个离线自测（折扣排序、降级链、输出解析、台账幂等）
@@ -47,4 +47,4 @@ python3 -m unittest discover -s tests -v   # 4 个离线自测（折扣排序、
 | `ideal_reports/` | 10 份理想 report v2 产物 |
 | `out/` | 台账、经验卡、聚类、周报、摘要 |
 
-完整流程说明见 `../05-RSI打通-完整流程.md`。
+完整流程说明见 `../../docs/05-RSI打通-完整流程.md`。

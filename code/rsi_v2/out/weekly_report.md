@@ -1,6 +1,6 @@
 # RSI 自进化周报（rsi_v2）
 
-- 运行：2026-12-22T12:59:34+0800 · 输入目录 `project4test/rsi_v2/data/reports`
+- 运行：2026-12-22T15:18:20+0800 · 输入目录 `/Users/zhanglingzheng/projects/RSI/project4test/code/rsi_v2/data/reports`
 - 台账：10 行（复发签名 4 个）
 - 严重度分布：{'S2': 9, 'S3': 1}
 - 经验库：{'total': 4, 'by_status': {'active': 3, 'candidate': 1}}
@@ -11,7 +11,7 @@
 | 签名 | 台账行数 | 出现日期 | 涉及 trace |
 |---|---|---|---|
 | `music|playlist_edit|plan|missing_constraint_check` | 5 | 2026-12-15、2026-12-16、2026-12-17 | T-1001, T-1002, T-1003, T-1004, T-1005 |
-| `music|recommend|session_update|handoff_loss` | 2 | 2026-12-15、2026-12-16 | a1b2c3d4e5f6a7b8, T-3002 |
+| `music|recommend|session_update|handoff_loss` | 2 | 2026-12-15、2026-12-16 | d2mdjdnvsg5x6e49, T-3002 |
 | `browser|web_navigate|worker|verification_failed` | 2 | 2026-12-15、2026-12-17 | T-2001, T-2002 |
 | `music|recommend|plan|ignored_user_pref` | 1 | 2026-12-17 | T-1006 |
 
@@ -59,7 +59,7 @@
 - 触发：query_type=「歌曲推荐」且 多轮会话且上一轮已有 lastAction；排除：单轮会话
 - 反例（回归检查通过）：T-9003, T-9004
 - 可证伪预测：多轮样本 session_update 通过率 +10pp，单轮样本不降
-- 证据：T-3002 @ session_update.lastAction; a1b2c3d4e5f6a7b8 @ session_update.lastAction
+- 证据：T-3002 @ session_update.lastAction; d2mdjdnvsg5x6e49 @ session_update.lastAction
 
 ## 5. 检索注入演示（真实可拼接的 prompt 块）
 

@@ -5,7 +5,7 @@
 ## 跑通示例
 
 ```bash
-cd project4test/scaffold
+cd project4test/code/scaffold
 python3 -m evolution.cli demo
 ```
 

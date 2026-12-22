@@ -21,6 +21,8 @@
       "skill": "playlist_edit",
       "stage": "plan",
       "signature": "music|playlist_edit|plan|missing_constraint_check",
+      "root_cause_type": "missing_constraint_check",
+      "severity": null,
       "trigger": {
         "query_type": "歌单续写",
         "condition": "用户给出总时长或总数量约束",
@@ -94,6 +96,8 @@
       "skill": "web_navigate",
       "stage": "worker",
       "signature": "browser|web_navigate|worker|verification_failed",
+      "root_cause_type": "verification_failed",
+      "severity": null,
       "trigger": {
         "query_type": "页面操作",
         "condition": "页面存在多个相似按钮且当前步骤为点击",
@@ -149,6 +153,8 @@
       "skill": "recommend",
       "stage": "plan",
       "signature": "music|recommend|plan|ignored_user_pref",
+      "root_cause_type": "ignored_user_pref",
+      "severity": null,
       "trigger": {
         "query_type": "歌曲推荐",
         "condition": "用户明确指定曲风偏好",

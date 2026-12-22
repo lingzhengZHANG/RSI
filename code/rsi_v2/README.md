@@ -6,7 +6,7 @@
 ## 一键跑通
 
 ```bash
-cd project4test/rsi_v2
+cd project4test/code/rsi_v2
 python3 pipeline.py                        # 全流程：ingest → validate → ledger → evolve → lifecycle → gate → inject → report
 python3 pipeline.py --strict               # CI/定时任务用：任一步失败退出码 1
 python3 pipeline.py --reports-dir <dir>    # 换分析产物投放目录（接真实数据就改这里）
@@ -43,5 +43,5 @@ python3 tests/test_v2.py -v                # 11 个回归测试（每条对应�
 `out/ledger.jsonl`（台账）· `out/experiences/{skill,domain,global}/*.json`（三层经验库）·
 `out/weekly_report.md`（周报）· `out/summary.json`（机读摘要，供看板/门禁）
 
-评审与问题清单全文见 `../06-RSI评审与优化.md`；第二轮扩展评测发现并修复的缺陷见
-`../07-扩展评测与缺陷修复.md`。
+评审与问题清单全文见 `../../docs/06-RSI评审与优化.md`；第二轮扩展评测发现并修复的缺陷见
+`../../docs/07-扩展评测与缺陷修复.md`。

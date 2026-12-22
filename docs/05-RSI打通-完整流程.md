@@ -2,7 +2,7 @@
 
 > 目标：用最容易落地的方案，把 `auto_analysis_demo` 的评测结论变成「理想 report v2」，再走完
 > **台账 → 候选经验卡 → 聚类/反例 → 三层经验库 → 检索注入 → 周报** 的整条闭环。
-> 实现全部在 `project4test/rsi_loop/`，纯 Python 标准库；复用 `scaffold/evolution` 现有代码，不改它。
+> 实现全部在 `project4test/code/rsi_loop/`，纯 Python 标准库；复用 `code/scaffold/evolution` 现有代码，不改它。
 > 高级升级（P2 回测门禁、OBS 上链、真实 trace fetch、在线监督等）**按你的要求本次没做**。
 
 ---
@@ -11,7 +11,7 @@
 
 | 项 | 结果 |
 |---|---|
-| 一键入口 | `cd project4test/rsi_loop && python3 pipeline.py` |
+| 一键入口 | `cd project4test/code/rsi_loop && python3 pipeline.py` |
 | 理想 report v2 | **10 份**（8 份来自 scaffold 种子 + 示例歌手样例 `a1b2c3d4e5f6a7b8` + 同签名复现 `T-3002`），校验 **10/10 通过** |
 | 台账 | **10 行** `out/ledger.jsonl`，字段校验 0 失败，重跑幂等（`record_id` 不变、不翻倍） |
 | 经验卡 | 提取候选 10 张、拒收 0 → 聚类 **4 组**：**active 3 / candidate 1** |
@@ -61,7 +61,7 @@
 ## 2. 「理想 report」长什么样
 
 「理想」= 不改造分析 Agent 入口，由桥接/规范化环节把结论补成 **report-v2 契约**，
-让它能被 `scaffold/evolution/extract.py` 直接吃下去（raw report 缺 `evidence/trigger/补丁目标`，原样喂会被拒收）。
+让它能被 `code/scaffold/evolution/extract.py` 直接吃下去（raw report 缺 `evidence/trigger/补丁目标`，原样喂会被拒收）。
 
 report v2 必备字段（`validate.py` 校验）：
 
@@ -126,7 +126,7 @@ python3 bin/wb-login-pty.py              # pty 驱动 TUI：信任目录 → /lo
 #   → 在浏览器点一次授权，CLI 即写入自己的凭据文件，之后可无头 -p 调用
 
 # 4) 验证 + 真实派发
-cd project4test/rsi_loop
+cd project4test/code/rsi_loop
 python3 swarm.py doctor            # 探测各家状态 + 折扣排序
 python3 swarm.py generate          # 真实并行派发（本次 10/10 由 qoder 产出，单任务 6–12s）
 python3 pipeline.py validate-only  # 用已生成的 report 重建台账/经验卡/周报（不重复消耗额度）
@@ -229,7 +229,7 @@ local       yes        ok           -          -            内置兜底
  "report_path":".../rsi_loop/ideal_reports/a1b2c3d4e5f6a7b8.json","feedback":null,"produced_by":{"provider":"local"}}
 ```
 
-### 5.2 提取 → 聚类 → 反例 → 入库 → 检索（直接调用 `scaffold/evolution`）
+### 5.2 提取 → 聚类 → 反例 → 入库 → 检索（直接调用 `code/scaffold/evolution`）
 
 - `extract_all(reports)`：10 份 report → 10 张候选卡，**拒收 0**（此前的堵点「缺少证据锚点」已通）。
 - `cluster_candidates(cards, passes, min_support=2, min_counterexamples=2)`：按签名
@@ -258,7 +258,7 @@ local       yes        ok           -          -            内置兜底
 ## 6. 怎么跑 + 产物在哪
 
 ```bash
-cd project4test/rsi_loop
+cd project4test/code/rsi_loop
 
 python3 pipeline.py                         # 全流程（doctor → generate → validate → ledger → evolution → weekly）
 python3 swarm.py doctor                     # 只看三家 CLI 状态 + 折扣排序
@@ -305,7 +305,7 @@ python3 -m unittest discover -s tests -v    # 4 个离线单测
 
 ---
 
-## 9. 文件清单（`project4test/rsi_loop/`）
+## 9. 文件清单（`project4test/code/rsi_loop/`）
 
 ```
 rsi_loop/

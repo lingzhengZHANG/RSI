@@ -16,7 +16,7 @@
 | 失败签名主键 `domain\|skill\|stage\|root_cause_type` | 确定性、可解释、可审计，优于文本相似度聚类 |
 | 台账 record_id 幂等设计 | `L-{日期}-{trace}`，重跑不翻倍 |
 | bridge「只搬数据不改判定」 | 职责边界正确 |
-| 复用 scaffold/evolution 的提取/聚类/反例 | 提取拒收条件（证据锚点/补丁目标）设计合理 |
+| 复用 code/scaffold/evolution 的提取/聚类/反例 | 提取拒收条件（证据锚点/补丁目标）设计合理 |
 
 ### 1.2 结构性问题（必须修）
 
@@ -49,7 +49,7 @@
 
 ## 2. rsi_v2：优化后的全流程
 
-位置：`project4test/rsi_v2/`。纯标准库、Python 3.9+，**与 rsi_loop 互不依赖**（rsi_loop 保留原样可对照）。
+位置：`project4test/code/rsi_v2/`。纯标准库、Python 3.9+，**与 rsi_loop 互不依赖**（rsi_loop 保留原样可对照）。
 
 ```
 ① ingest   分析产物投放区 data/reports/*.json（真实 report.json 落进来即可，无需改造）
