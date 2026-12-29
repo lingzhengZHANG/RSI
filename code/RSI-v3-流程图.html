@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI v3 · Prompt 迭代闭环</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152c47;background:white;font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,1440px);padding:32px 0}
+header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #cbd4df;padding-bottom:18px;margin:0 2%}
+h1{margin:0;font-size:clamp(22px,2.5vw,38px);font-weight:650;letter-spacing:.02em}
+a{color:#475c75;text-decoration:none;font-size:14px}
+a:hover{text-decoration:underline}
+svg{width:100%;display:block;overflow:visible}
+text{text-anchor:middle;fill:currentColor;font-size:18px}
+.title{font-size:24px;font-weight:600}
+.sub{fill:#475c75;font-size:17px}
+rect{fill:white;stroke:#8294aa;stroke-width:1.5}
+.blue{color:#2354a2}
+.blue rect{stroke:currentColor;fill:#f1f6ff}
+.green{color:#006c62}
+.green rect{stroke:currentColor;fill:#eff9f6}
+path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+marker path{stroke:none;fill:inherit}
+.flow{marker-end:url(#arrow)}
+.back{marker-end:url(#return)}
+.kb{marker-end:url(#kb)}
+.mobile{display:none}
+@media screen and (max-width:920px){
+.desktop{display:none}.mobile{display:block;max-width:490px;margin:auto}
+main{padding:20px 0}header{padding-bottom:12px}a{font-size:12px}
+}
+@page{size:A4 landscape;margin:12mm}
+@media print{a{display:none}body{min-height:0}main{width:100%}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><h1>Prompt 迭代闭环</h1><a href="RSI-v3-框架与实施规划.md">实施手册 ↗</a></header>
+<svg width="0" height="0" aria-hidden="true">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto" fill="#152c47"><path d="M0 0L10 5L0 10Z"/></marker>
+<marker id="return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto" fill="#2354a2"><path d="M0 0L10 5L0 10Z"/></marker>
+<marker id="kb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto" fill="#006c62"><path d="M0 0L10 5L0 10Z"/></marker>
+<g id="logs" class=""><rect x="-108" y="-50" width="216" height="100" rx="9"/><text class="title" y="-5">自动分析 Agent</text><text class="sub" y="26">核查日志</text></g>
+<g id="review" class="blue"><rect x="-108" y="-50" width="216" height="100" rx="9"/><text class="title" y="-5">反馈验证 Agent</text><text class="sub" y="26">验证上轮改动</text></g>
+<g id="exp" class=""><rect x="-108" y="-50" width="216" height="100" rx="9"/><text class="title" y="-5">台账-经验 Agent</text><text class="sub" y="26">更新经验 · 修改 Prompt</text></g>
+<g id="human" class="blue"><rect x="-108" y="-50" width="216" height="100" rx="9"/><text class="title" y="-5">人工发布与测试</text><text class="sub" y="26">登录 · 更新 · 回读</text></g>
+</defs></svg>
+<svg class="desktop" viewBox="0 0 1280 490" role="img" aria-label="自动分析、反馈验证、台账经验三个角色通过日志报告、修改复盘、候选文件交接，人工发布和测试，反馈回流。">
+<g class="blue"><path class="back" d="M1140 149V95Q1140 80 1125 80H155Q140 80 140 95V147"/>
+<text x="640" y="63">实测版本 · 测试结果 · 人工反馈</text></g>
+<use href="#logs" x="140" y="200"/><use href="#review" x="473" y="200"/>
+<use href="#exp" x="806" y="200"/><use href="#human" x="1140" y="200"/>
+<path class="flow" d="M249 200H362"/><path class="flow" d="M582 200H695"/><path class="flow" d="M915 200H1029"/>
+<text x="306" y="184">分析报告</text><text x="639" y="184">修改复盘</text><text x="973" y="184">计划与文件</text>
+<g class="green">
+<path class="kb" d="M806 251V376Q806 391 791 391H581"/>
+<path class="kb" stroke-dasharray="6 5" d="M368 391H155Q140 391 140 376V253"/>
+<rect x="368" y="359" width="210" height="64" rx="8"/>
+<text x="473" y="398" style="font-size:21px;font-weight:600">分析知识库.txt</text>
+<text x="156" y="324" style="text-anchor:start">下次分析时查阅</text>
+<text x="790" y="324" style="text-anchor:end">记录非 Prompt 问题</text>
+</g></svg>
+<svg class="mobile" viewBox="0 0 410 745" role="img" aria-label="自动分析、反馈验证、台账经验三个角色依次交接，人工发布并测试，反馈回流。">
+<use href="#logs" x="160" y="80"/><use href="#review" x="160" y="275"/>
+<use href="#exp" x="160" y="470"/><use href="#human" x="160" y="665"/>
+<path class="flow" d="M160 131V222"/><path class="flow" d="M160 326V417"/><path class="flow" d="M160 521V612"/>
+<g style="text-anchor:start"><text x="176" y="184" style="text-anchor:start">分析报告</text><text x="176" y="379" style="text-anchor:start">修改复盘</text><text x="176" y="574" style="text-anchor:start">计划与文件</text></g>
+<g class="blue"><path class="back" d="M51 665H23Q11 665 11 653V92Q11 80 23 80H49"/>
+<text transform="translate(34 370)rotate(-90)">实测版本 · 测试结果 · 人工反馈</text></g>
+<g class="green"><path class="kb" d="M269 470H331Q343 470 343 458V321"/>
+<path class="kb" stroke-dasharray="6 4" d="M343 232V92Q343 80 331 80H271"/>
+<rect x="283" y="232" width="120" height="86" rx="8"/>
+<text x="343" y="266" font-weight="600">分析知识库</text><text x="343" y="294" style="font-size:15px">非 Prompt 问题</text></g>
+</svg></main></html>
