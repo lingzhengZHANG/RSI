@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI · 迭代质量看板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#162d48;font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:32px 4%}header,nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:26px;margin:0}a{color:#2354a2;text-decoration:none}
+button,input,.upload{border:1px solid #c9d5e2;background:white;color:inherit;padding:7px 12px;font:inherit;border-radius:6px}button,.upload,summary{cursor:pointer}button:hover,.upload:hover{border-color:#2354a2}
+p,small{color:#536881}small{display:block;font-size:13px}article,details,.box{background:white;border:1px solid #dae1ed;border-radius:10px;padding:16px}
+section{margin:16px 0;display:grid;grid-template-columns:repeat(3,1fr)}article{border-top:3px solid #2456a7}article:nth-child(n+4){border-color:#08786e}strong{display:block;font-size:28px;margin:5px 0}
+summary{font-weight:600}details{margin:12px 0}input{width:100%;min-width:0;padding:5px 7px}.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;align-items:center;padding:4px 0}h3{font-size:16px;color:#08685f;margin:16px 0 4px}
+.box{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #e7edf5}th:first-child,td:first-child{text-align:left}th{background:#eef3fa}td[colspan]{color:#08685f;font-weight:600;background:#f7fafb}
+#msg{white-space:pre-line;color:#9b4407}#demo{color:#9b4407;font-weight:600}#export{background:#193e73;color:white}
+@media(max-width:680px){section{grid-template-columns:1fr 1fr}article{padding:10px}body{font-size:14px}main{padding:16px 3%}.box{padding:5px}strong{font-size:23px}.row{grid-template-columns:1.55fr 1fr 1fr}}
+</style>
+<main>
+<header><h1>RSI · 迭代质量看板</h1><nav><a href="RSI-v3-流程图.html">流程图</a><a href="RSI-v3-框架与实施规划.md">指标口径 ↗</a></nav></header>
+<p>按建议提出轮次回填验证结果。只比较同口径样本，差值为本轮减对照轮。空白表示未知，确认没有时填 0。</p>
+<nav><button id="export">导出记录</button><label class="upload">导入记录<input id="file" type="file" accept=".json" hidden></label><button id="example">查看演示</button><button id="advance">本轮转为对照</button><button id="reset">清空</button><span id="demo"></span></nav>
+<small>数据仅在当前页面中计算，关闭前请导出 JSON 保存。导入、演示和切换轮次会替换表中内容。</small>
+<div id="msg" role="status"></div><section id="cards"></section>
+<details id="edit" open><summary>录入两轮汇总数</summary><div id="fields"></div></details>
+<div class="box"><table><thead><tr><th>指标与计算口径</th><th id="prev">对照轮</th><th id="now">本轮</th><th>变化（百分点）</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p>检出率低，先查漏检。建议准确率高但验证覆盖率低，先补证据。出现严重退化时，优先人工复核并决定是否恢复旧版。</p>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const groups=[
+['建议质量 · 按独立建议计',['全部建议','人工采纳','已上线','有效','部分有效','无效','有害']],
+['问题覆盖 · 按去重问题计',['已确认问题','已有处置方案','Prompt 可改问题','已有具体修改建议的可改问题','复测确认解决的可改问题']],
+['评测质量 · 人工独立复核样本',['TP 正确检出','FN 漏检','FP 误报','TN 正确放行']],
+['实际效果 · 同条件配对样本',['错 → 对','错 → 错','对 → 错','对 → 对','严重退化']],
+['反馈与经验 · 分别去重',['反馈总数','已有处理结论','已完成验证或确认处置','需复测的历史问题','已复测的历史问题','复发问题','确认的上游问题','已验证修复的上游问题']]]
+const sum=(...a)=>a.reduce((x,y)=>x+y,0)
+const specs=[
+[['建议准确率','有效 / 已判定',[3],[3,4,5,6]],['验证覆盖率','已判定 / 全部建议',[3,4,5,6],[0]],['采纳率','采纳 / 全部建议',[1],[0]],['上线率','上线 / 采纳',[2],[1]],['有效产出率','有效 / 全部建议',[3],[0]],['有害建议率','有害 / 已判定',[6],[3,4,5,6]]],
+[['问题覆盖率','已有具体建议 / Prompt 可改问题',[10],[9]],['全量处置覆盖率','已有处置方案 / 已确认问题',[8],[7]],['问题解决率','确认解决 / Prompt 可改问题',[11],[9]]],
+[['评测检出率','TP / (TP + FN)',[12],[12,13]],['评测精确率','TP / (TP + FP)',[12],[12,14]],['评测准确率','(TP + TN) / 全部复核样本',[12,15],[12,13,14,15]],['漏检率','FN / (TP + FN)',[13],[12,13]],['误报率','FP / (FP + TN)',[14],[14,15]],['F1','2TP / (2TP + FP + FN)',[12,12],[12,12,14,13]]],
+[['旧错修复率','错转对 / 原来错误',[16],[16,17]],['旧对退化率','对转错 / 原来正确',[18],[18,19]],['改前通过率','原来正确 / 全部配对',[18,19],[16,17,18,19]],['改后通过率','现在正确 / 全部配对',[16,19],[16,17,18,19]],['净改善幅度','(错转对 − 对转错) / 全部配对',[16,-18],[16,17,18,19]]],
+[['反馈处理率','有处理结论 / 全部反馈',[22],[21]],['反馈闭环率','完成处置 / 全部反馈',[23],[21]],['历史复测覆盖率','已复测 / 需复测',[25],[24]],['历史问题复发率','复发 / 已复测',[26],[25]],['上游修复率','已验证修复 / 已确认上游问题',[28],[27]]]]
+const names=groups.flatMap(g=>g[1])
+const row=(name,i)=>'<div class="row"><span>'+name+'</span>'+[0,1].map(c=>'<input aria-label="'+(c?'本轮':'对照轮')+name+'" id="x'+c+'_'+i+'" '+(i<0?'maxlength="80"':'type="number" min="0" step="1"')+'>').join('')+'</div>'
+let idx=0, demo=false
+el('fields').innerHTML='<div class="row"><b>统计项</b><b>对照轮</b><b>本轮</b></div>'+row('轮次 / 版本 / 样本范围',-1)+groups.map(([title,list])=>'<h3>'+title+'</h3>'+list.map(n=>row(n,idx++)).join('')).join('')
+const read=c=>Object.fromEntries(['轮次',...names].map((k,i)=>{let e=el('x'+c+'_'+(i-1));return [k,!i?e.value:e.validity.badInput?NaN:e.value===''?null:Number(e.value)]}))
+const data=()=>[read(0),read(1)]
+const calc=(v,ids)=>ids.some(i=>v[Math.abs(i)]==null)?null:sum(...ids.map(i=>v[Math.abs(i)]*(i<0?-1:1)))
+let invalid=false
+function render(){
+ let errors=[],alerts=[],ds=data(),values=ds.map((d,c)=>{
+ let v=names.map(n=>d[n]),tag=c?'本轮':'对照轮',ok=true
+ el(c?'now':'prev').textContent=d.轮次||tag
+ if(v.some(x=>x!=null&&(!Number.isSafeInteger(x)||x<0))){errors.push(tag+'请填写非负整数');ok=false}
+ for(let [a,b] of [[1,0],[2,1],[[3,4,5,6],2],[8,7],[9,7],[10,9],[10,8],[11,10],[20,18],[22,21],[23,22],[25,24],[26,25],[28,27]]){
+ if(v[b]!=null&&[].concat(a).reduce((t,i)=>t+(v[i]??0),0)>v[b]){errors.push(tag+' · '+(Array.isArray(a)?'已判定建议总数':names[a])+'不能超过'+names[b]);ok=false}}
+ if(v[20]>0||v[6]>0)alerts.push(tag+'存在严重退化或有害建议，请核对关联样本。')
+ if(v[0]!=null&&calc(v,[3,4,5,6])!=null&&ok)alerts.push(tag+'尚未判定 '+(v[0]-calc(v,[3,4,5,6]))+' 条建议（含未上线）。')
+ return ok?v:[]})
+ invalid=errors.length>0
+ el('demo').textContent=demo?'演示数据 · 非实测':''
+ el('msg').textContent=[...errors,...alerts].join('\n')
+ let cards={},html=''
+ specs.forEach((g,j)=>{
+ html+='<tr><td colspan="4">'+groups[j][0]+'</td></tr>'
+ for(let [name,formula,a,b] of g){
+ let r=values.map(v=>{let n=calc(v,a),d=calc(v,b),p=n!=null&&d>0?n/d*100:null;return {p,count:n==null||d==null?'待补数据':n+' / '+d,txt:p==null?'—':p.toFixed(1)+'%'}})
+ let delta=r.some(x=>x.p==null)?'—':(r[1].p-r[0].p).toFixed(1)
+ cards[name]='<article>'+name+'<strong>'+r[1].txt+'</strong><small>'+r[1].count+' · 对照 '+r[0].txt+'</small></article>'
+ html+='<tr><td>'+name+'<small>'+formula+'</small></td>'+r.map(x=>'<td>'+x.txt+'<small>'+x.count+'</small></td>').join('')+'<td>'+delta+'</td></tr>'
+ }})
+ el('metrics').innerHTML=html
+ el('cards').innerHTML=['建议准确率','问题覆盖率','评测检出率','验证覆盖率','旧对退化率','反馈闭环率'].map(k=>cards[k]).join('')
+}
+function load(rows,isDemo=false){
+ if(data().some(d=>Object.values(d).some(x=>x!==null&&x!==''))&&!confirm('替换当前记录？未导出的内容将丢失。'))return
+ demo=isDemo
+ rows.forEach((d,c)=>['轮次',...names].forEach((k,i)=>el('x'+c+'_'+(i-1)).value=d[k]??''))
+ render();el('edit').open=!demo||invalid
+}
+el('fields').oninput=render
+el('reset').onclick=()=>load([{},{}])
+el('advance').onclick=()=>{if(!invalid)load([read(1),{}],demo)}
+el('example').onclick=()=>load([[8,7,6,3,1,1,1,15,10,10,6,4,12,4,3,21,12,13,4,31,0,15,12,8,10,7,2,4,1],[10,9,8,5,1,1,0,18,15,12,9,7,16,4,2,18,18,7,2,33,0,18,17,14,12,10,1,5,3]].map((v,i)=>Object.fromEntries(['轮次',...names].map((n,j)=>[n,j?v[j-1]:'演示 R'+(i+1)]))),true)
+el('export').onclick=()=>{if(invalid)return alert('请先纠正计数。');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:1,demo,rows:data()},null,2)],{type:'application/json'}));a.download=demo?'RSI-demo.json':'RSI-metrics.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+el('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(x.schema!==1||typeof x.demo!=='boolean'||!Array.isArray(x.rows)||x.rows.length!==2||!x.rows.every(d=>typeof d.轮次==='string'&&names.every(k=>d[k]===null||Number.isSafeInteger(d[k]))))throw Error();load(x.rows,x.demo)}catch{alert('请选择本看板导出的 JSON 记录。')}finally{e.target.value=''}}
+render()
+</script></html>

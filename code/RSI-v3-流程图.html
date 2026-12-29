@@ -28,13 +28,13 @@ marker path{stroke:none;fill:inherit}
 .mobile{display:none}
 @media screen and (max-width:920px){
 .desktop{display:none}.mobile{display:block;max-width:490px;margin:auto}
-main{padding:20px 0}header{padding-bottom:12px}a{font-size:12px}
+main{padding:20px 0}header{padding-bottom:12px;flex-wrap:wrap;gap:8px}a{font-size:12px}
 }
 @page{size:A4 landscape;margin:12mm}
 @media print{a{display:none}body{min-height:0}main{width:100%}*{print-color-adjust:exact}}
 </style>
 <main>
-<header><h1>Prompt 迭代闭环</h1><a href="RSI-v3-框架与实施规划.md">实施手册 ↗</a></header>
+<header><h1>Prompt 迭代闭环</h1><nav><a href="RSI-v3-指标看板.html">指标看板 ↗</a>　<a href="RSI-v3-框架与实施规划.md">实施手册 ↗</a></nav></header>
 <svg width="0" height="0" aria-hidden="true">
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto" fill="#152c47"><path d="M0 0L10 5L0 10Z"/></marker>
@@ -47,7 +47,7 @@ main{padding:20px 0}header{padding-bottom:12px}a{font-size:12px}
 </defs></svg>
 <svg class="desktop" viewBox="0 0 1280 490" role="img" aria-label="自动分析、反馈验证、台账经验三个角色通过日志报告、修改复盘、候选文件交接，人工发布和测试，反馈回流。">
 <g class="blue"><path class="back" d="M1140 149V95Q1140 80 1125 80H155Q140 80 140 95V147"/>
-<text x="640" y="63">实测版本 · 测试结果 · 人工反馈</text></g>
+<text x="640" y="63">实测版本 · 测试结果 · 人工反馈 · 更新看板</text></g>
 <use href="#logs" x="140" y="200"/><use href="#review" x="473" y="200"/>
 <use href="#exp" x="806" y="200"/><use href="#human" x="1140" y="200"/>
 <path class="flow" d="M249 200H362"/><path class="flow" d="M582 200H695"/><path class="flow" d="M915 200H1029"/>
@@ -66,7 +66,7 @@ main{padding:20px 0}header{padding-bottom:12px}a{font-size:12px}
 <path class="flow" d="M160 131V222"/><path class="flow" d="M160 326V417"/><path class="flow" d="M160 521V612"/>
 <g style="text-anchor:start"><text x="176" y="184" style="text-anchor:start">分析报告</text><text x="176" y="379" style="text-anchor:start">修改复盘</text><text x="176" y="574" style="text-anchor:start">计划与文件</text></g>
 <g class="blue"><path class="back" d="M51 665H23Q11 665 11 653V92Q11 80 23 80H49"/>
-<text transform="translate(34 370)rotate(-90)">实测版本 · 测试结果 · 人工反馈</text></g>
+<text transform="translate(34 370)rotate(-90)">实测版本 · 测试结果 · 人工反馈 · 更新看板</text></g>
 <g class="green"><path class="kb" d="M269 470H331Q343 470 343 458V321"/>
 <path class="kb" stroke-dasharray="6 4" d="M343 232V92Q343 80 331 80H271"/>
 <rect x="283" y="232" width="120" height="86" rx="8"/>
